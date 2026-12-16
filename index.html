@@ -218,7 +218,7 @@
                         </div>
                         <div>
                             <div class="text-xs text-slate-500 font-medium">目前正在編輯設定的日期</div>
-                            <div id="admin-editing-date-label" class="text-lg font-extrabold text-indigo-700 whitespace-nowrap">2026-11-20</div>
+                            <div id="admin-editing-date-label" class="text-lg font-extrabold text-indigo-700 whitespace-nowrap">2027-02-21</div>
                         </div>
                     </div>
                     <!-- 日期右側新增：節日或活動名稱編輯欄 -->
@@ -303,7 +303,7 @@
                     </div>
                     <div>
                         <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                            <span>目前編輯日期：<span id="footer-editing-date" class="text-indigo-600">2026-11-21</span></span>
+                            <span>目前編輯日期：<span id="footer-editing-date" class="text-indigo-600">2027-02-21</span></span>
                             <span id="day-saved-badge" class="text-xs px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold">尚未按存檔確認</span>
                         </div>
                         <p class="text-xs text-slate-500 mt-0.5">設定好當天的班別名額與同仁後，請點擊右側按鈕存檔並繼續新增／設定下一天。</p>
@@ -370,7 +370,7 @@
 
             <!-- 雙欄維護區：左側序號與服務台/月份維護表、右側勾選同仁 -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- 左欄：序號、服務台勾選、正常月份維護檔 (7欄) -->
+                <!-- 左欄：序號與服務台勾選、正常月份維護檔 (7欄) -->
                 <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div class="flex items-center space-x-2">
@@ -1621,7 +1621,7 @@
             return {
                 title: '籤號抽籤順序表',
                 showItemCol: false,
-                slots,
+                slots: slots,
                 staffList: MASTER_STAFF.map((u, idx) => ({
                     id: `u_${idx + 1}`,
                     name: u.name,
@@ -1646,7 +1646,7 @@
             }
             return {
                 title: '正常班順序及輪值服務台月份表',
-                slots,
+                slots: slots,
                 staffList: MASTER_STAFF.map((u, idx) => ({
                     id: `u_${idx + 1}`,
                     name: u.name,
@@ -1660,7 +1660,54 @@
             };
         }
 
+        const DEFAULT_SUNDAY_DATE = '2027-02-21';
+        const DEFAULT_SUNDAY_SHIFTS = {
+            'D△': 1,
+            'D▲': 1,
+            'E△': 1,
+            'E▲': 1,
+            'N': 1,
+            'off': 6
+        };
+        const DEFAULT_SUNDAY_STAFF = [
+            '賴冠汝', '林欣怡', '李文雄', '林芬萍',
+            '徐詣勛', '邱婷瑩', '甘芷芸', '周琦崴',
+            '賴俊穎', '黃鈺珊', '賴儀溱'
+        ];
+
+        function createPresetFeb21Config() {
+            return {
+                date: DEFAULT_SUNDAY_DATE,
+                event: '',
+                saved: true,
+                shifts: MASTER_SHIFTS.map((s, idx) => {
+                    const presetCount = Object.prototype.hasOwnProperty.call(DEFAULT_SUNDAY_SHIFTS, s.code)
+                        ? DEFAULT_SUNDAY_SHIFTS[s.code]
+                        : 0;
+                    return {
+                        id: `s_${idx + 1}`,
+                        code: s.code,
+                        checked: presetCount > 0,
+                        count: presetCount
+                    };
+                }),
+                staffList: MASTER_STAFF.map((u, idx) => ({
+                    id: `u_${idx + 1}`,
+                    name: u.name,
+                    checked: DEFAULT_SUNDAY_STAFF.includes(u.name)
+                })),
+                session: {
+                    active: false,
+                    ticketPool: [],
+                    participants: []
+                }
+            };
+        }
+
         function createDefaultDayConfig(dateStr, templateCfg = null) {
+            if (!templateCfg && dateStr === DEFAULT_SUNDAY_DATE) {
+                return createPresetFeb21Config();
+            }
             return {
                 date: dateStr,
                 event: '',
@@ -1811,11 +1858,11 @@
         function saveState(opts = {}) {
             saveLocalOnly();
             if (API_URL) {
-                queuePush(!!opts.rebuild, opts.targetModule || null);
+                queuePush(!!opts.rebuild, opts.targetModule || null, !!opts.clearAll);
             }
         }
 
-        function queuePush(rebuild = false, targetModule = null) {
+        function queuePush(rebuild = false, targetModule = null, clearAll = false) {
             if (!API_URL) return Promise.resolve();
             lastLocalEditAt = Date.now();
             if (pushTimer) clearTimeout(pushTimer);
@@ -1828,6 +1875,7 @@
                             const res = await apiPost({
                                 action: 'save',
                                 rebuild: rebuild,
+                                clearAll: clearAll,
                                 targetModule: targetModule,
                                 state: {
                                     dateConfigs,
@@ -1840,7 +1888,9 @@
                             if (res && res.ok) {
                                 // 僅在沒有後續更新排隊且為重建模式時才回寫雲端狀態，避免覆蓋使用者連續點擊的數值
                                 if (res.state && pendingPushCount <= 1 && rebuild) {
-                                    if (Array.isArray(res.state.dateConfigs)) dateConfigs = res.state.dateConfigs;
+                                    if (Array.isArray(res.state.dateConfigs) && (res.state.dateConfigs.length > 0 || clearAll)) {
+                                        dateConfigs = res.state.dateConfigs;
+                                    }
                                     if (res.state.regularShiftConfig && Array.isArray(res.state.regularShiftConfig.slots)) regularShiftConfig = normalizeCustomSession(res.state.regularShiftConfig);
                                     if (res.state.numberLotteryConfig && Array.isArray(res.state.numberLotteryConfig.slots)) numberLotteryConfig = normalizeCustomSession(res.state.numberLotteryConfig);
                                     if (res.state.cleaningLotteryConfig && Array.isArray(res.state.cleaningLotteryConfig.slots)) cleaningLotteryConfig = normalizeCustomSession(res.state.cleaningLotteryConfig);
@@ -1872,8 +1922,10 @@
             try {
                 const d = await apiGet();
                 if (d && d.ok && d.state) {
+                    const cloudDates = Array.isArray(d.state.dateConfigs) ? d.state.dateConfigs : [];
+                    const mergedDateConfigs = cloudDates.length > 0 ? cloudDates : dateConfigs;
                     const nextCloudData = {
-                        dateConfigs: Array.isArray(d.state.dateConfigs) ? d.state.dateConfigs : dateConfigs,
+                        dateConfigs: mergedDateConfigs,
                         regularShiftConfig: (d.state.regularShiftConfig && Array.isArray(d.state.regularShiftConfig.slots))
                             ? normalizeCustomSession(d.state.regularShiftConfig)
                             : regularShiftConfig,
@@ -1897,7 +1949,9 @@
                         lastCloudJson = nextJson;
                         saveLocalOnly();
                         updateLotteryTabBadges();
-                        if (currentUiMode === 'staff') {
+                        if (currentUiMode === 'admin') {
+                            // 主管編輯模式中不強制重繪表單，避免打斷輸入，僅更新頁籤狀態徽章
+                        } else if (currentUiMode === 'staff') {
                             if (currentLotteryType === 'regular') renderRegularStaffStage();
                             else if (currentLotteryType === 'number') renderNumberStaffStage();
                             else if (currentLotteryType === 'cleaning') renderCustomTableStaffStage('cleaning');
@@ -2341,7 +2395,7 @@
 
             document.getElementById('new-date-input').value = '';
 
-            saveState({ rebuild: true });
+            saveState({ rebuild: true, clearAll: true });
             closeResetSystemModal();
             if (currentLotteryType === 'regular') {
                 renderRegularAdminView();
@@ -2962,7 +3016,9 @@
 
             activeStaffDate = dateConfigs[0].date;
             selectedStaffId = null;
+            tabOpenSelections.daily = true;
             saveState({ rebuild: true, targetModule: 'daily' });
+            updateLotteryTabBadges();
 
             showToast(`已成功為 ${dateConfigs.length} 個日期建立專屬盲選籤筒！`, 'success');
             switchMode('staff');
@@ -3667,7 +3723,9 @@
             };
 
             regSelectedStaffId = null;
+            tabOpenSelections.regular = true;
             saveState({ rebuild: true, targetModule: 'regular' });
+            updateLotteryTabBadges();
             showToast(`已建立 ${slotCount} 支正常班順序籤筒！`, 'success');
             switchMode('staff');
         }
@@ -4248,7 +4306,9 @@
             };
 
             numSelectedStaffId = null;
+            tabOpenSelections.number = true;
             saveState({ rebuild: true, targetModule: 'number' });
+            updateLotteryTabBadges();
             showToast(`已建立 ${slotCount} 支籤號盲選籤筒！`, 'success');
             switchMode('staff');
         }
@@ -4988,7 +5048,9 @@
             };
 
             meta.setSelectedId(null);
+            tabOpenSelections[type] = true;
             saveState({ rebuild: true, targetModule: type });
+            updateLotteryTabBadges();
             showToast(`已建立 ${slotCount} 支${meta.contentLabel}盲選籤筒！`, 'success');
             switchMode('staff');
         }
@@ -5558,13 +5620,19 @@
         // ==================== 頁面初始化 ====================
         window.onload = async function() {
             const loaded = loadState();
+            let injectedPreset = false;
             if (!loaded) {
-                const tomorrow = new Date();
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                const firstDate = formatDateStr(tomorrow);
-                dateConfigs = [createDefaultDayConfig(firstDate)];
-                activeAdminDate = firstDate;
-                saveState();
+                dateConfigs = [createPresetFeb21Config()];
+                activeAdminDate = DEFAULT_SUNDAY_DATE;
+                activeStaffDate = DEFAULT_SUNDAY_DATE;
+                injectedPreset = true;
+                saveLocalOnly();
+            } else if (!dateConfigs.some(c => c.date === DEFAULT_SUNDAY_DATE)) {
+                dateConfigs.unshift(createPresetFeb21Config());
+                dateConfigs.sort((a, b) => a.date.localeCompare(b.date));
+                activeAdminDate = DEFAULT_SUNDAY_DATE;
+                injectedPreset = true;
+                saveLocalOnly();
             }
 
             const lastDateStr = dateConfigs[dateConfigs.length - 1].date;
@@ -5589,7 +5657,18 @@
                 try {
                     const d = await apiGet();
                     if (d && d.ok && d.state && Array.isArray(d.state.dateConfigs)) {
-                        dateConfigs = d.state.dateConfigs;
+                        const cloudHasDates = d.state.dateConfigs.length > 0;
+                        const localHasDates = Array.isArray(dateConfigs) && dateConfigs.length > 0;
+                        if (cloudHasDates || !localHasDates) {
+                            dateConfigs = d.state.dateConfigs;
+                        }
+                        let needPushFeb21 = false;
+                        if (!dateConfigs.some(c => c.date === DEFAULT_SUNDAY_DATE)) {
+                            dateConfigs.unshift(createPresetFeb21Config());
+                            dateConfigs.sort((a, b) => a.date.localeCompare(b.date));
+                            activeAdminDate = DEFAULT_SUNDAY_DATE;
+                            needPushFeb21 = true;
+                        }
                         if (d.state.regularShiftConfig && Array.isArray(d.state.regularShiftConfig.slots)) {
                             regularShiftConfig = normalizeCustomSession(d.state.regularShiftConfig);
                         }
@@ -5622,6 +5701,9 @@
                             activeAdminDate = dateConfigs.length > 0 ? dateConfigs[0].date : '';
                         }
                         saveLocalOnly();
+                        if ((!cloudHasDates && localHasDates) || needPushFeb21 || injectedPreset) {
+                            await queuePush(true, 'daily');
+                        }
                         setSyncStatus('ok', '已連線雲端');
                     } else {
                         await queuePush(true);
