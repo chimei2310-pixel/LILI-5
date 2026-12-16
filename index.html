@@ -1755,7 +1755,18 @@
             renderResultsList();
             lucide.createIcons();
         }
-// ... existing code ... -->
+
+        function selectStaffForDraw(id) {
+            if (isDrawing) return;
+            const currCfg = getActiveStaffConfig();
+            if (!currCfg) return;
+            const person = currCfg.session.participants.find(p => p.id === id);
+            if (!person || person.drawnShift !== null) return;
+
+            selectedStaffId = id;
+            renderStaffStage();
+        }
+
         function updateDrawControlPanel() {
             const currCfg = getActiveStaffConfig();
             const nameDisplay = document.getElementById('selected-user-name');
@@ -1780,7 +1791,129 @@
             }
             lucide.createIcons();
         }
-// ... existing code ... -->
+
+        // 執行盲選抽籤動畫與邏輯
+        function executeBlindDraw() {
+            const currCfg = getActiveStaffConfig();
+            if (isDrawing || !selectedStaffId || !currCfg || currCfg.session.ticketPool.length === 0) return;
+
+            const session = currCfg.session;
+            const person = session.participants.find(p => p.id === selectedStaffId);
+            if (!person || person.drawnShift !== null) return;
+
+            isDrawing = true;
+            const btnDraw = document.getElementById('btn-draw');
+            const mysteryBox = document.getElementById('mystery-box');
+            const mysteryText = document.getElementById('mystery-text');
+
+            // 鎖定按鈕並啟動搖晃動畫
+            btnDraw.disabled = true;
+            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>正在開啟盲選籤...</span>`;
+            mysteryBox.classList.add('animate-shake');
+            lucide.createIcons();
+
+            // 模擬快速跳動班別代號的視覺緊張感
+            const sampleCodes = currCfg.shifts.map(s => s.code);
+            const shuffleInterval = setInterval(() => {
+                const randomCode = sampleCodes[Math.floor(Math.random() * sampleCodes.length)];
+                mysteryText.textContent = randomCode;
+            }, 80);
+
+            // ===== 有連雲端：由 Apps Script 統一抽籤，避免兩台電腦同時抽到同一支籤 =====
+            if (API_URL) {
+                drawViaCloud(currCfg.date, person.id, shuffleInterval);
+                return;
+            }
+
+            // 1.2 秒後揭曉結果
+            setTimeout(() => {
+                clearInterval(shuffleInterval);
+                mysteryBox.classList.remove('animate-shake');
+
+                // 從當日已洗牌的籤筒中隨機抽取一支
+                const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
+                const wonShift = session.ticketPool.splice(randomIndex, 1)[0];
+
+                // 紀錄結果
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                person.drawnShift = wonShift;
+                person.drawnTime = timeStr;
+                saveState();
+
+                // 顯示結果彈窗與撒花特效
+                document.getElementById('modal-staff-name').textContent = `${currCfg.date} ｜ ${person.name}`;
+                document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
+                document.getElementById('modal-shift-result').textContent = wonShift;
+                document.getElementById('modal-regular-extra').classList.add('hidden');
+                document.getElementById('result-modal').classList.remove('hidden');
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 70,
+                        spread: 60,
+                        origin: { y: 0.6 }
+                    });
+                }
+
+                isDrawing = false;
+                selectedStaffId = null;
+                renderStaffStage();
+            }, 1200);
+        }
+
+        async function drawViaCloud(dateStr, staffId, shuffleInterval) {
+            const minWait = new Promise(r => setTimeout(r, 1200));
+            let result;
+            try {
+                await flushPush();
+                const both = await Promise.all([
+                    apiPost({ action: 'draw', date: dateStr, staffId: staffId }),
+                    minWait
+                ]);
+                result = both[0];
+            } catch (e) {
+                await minWait;
+                result = { ok: false, msg: '連線失敗，請再按一次「立即盲選抽班」' };
+            }
+
+            clearInterval(shuffleInterval);
+            document.getElementById('mystery-box').classList.remove('animate-shake');
+
+            if (result.state && Array.isArray(result.state.dateConfigs)) {
+                dateConfigs = result.state.dateConfigs;
+                if (result.state.regularShiftConfig && Array.isArray(result.state.regularShiftConfig.slots)) {
+                    regularShiftConfig = result.state.regularShiftConfig;
+                }
+                lastCloudJson = JSON.stringify({ dateConfigs, regularShiftConfig });
+                saveLocalOnly();
+            }
+
+            isDrawing = false;
+            selectedStaffId = null;
+
+            if (!result.ok) {
+                showToast(result.msg || '抽籤失敗', 'error');
+                renderStaffStage();
+                return;
+            }
+
+            setSyncStatus('ok', '已同步到雲端');
+            document.getElementById('modal-staff-name').textContent = `${dateStr} ｜ ${result.name}`;
+            document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
+            document.getElementById('modal-shift-result').textContent = result.shift;
+            document.getElementById('modal-regular-extra').classList.add('hidden');
+            document.getElementById('result-modal').classList.remove('hidden');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            }
+            renderStaffStage();
+        }
+
+        function closeResultModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
         function renderResultsList() {
             const currCfg = getActiveStaffConfig();
             if (!currCfg) return;
@@ -1970,7 +2103,7 @@
         }
 
         function toggleRegularServiceDesk(orderNum) {
-            const slot = regularShiftConfig.slots.find(s => s.order === orderNum);
+            const slot = regularShiftConfig.slots.find(s => String(s.order) === String(orderNum));
             if (!slot) return;
             slot.serviceDesk = !slot.serviceDesk;
             saveState();
@@ -2276,7 +2409,7 @@
                 const isSelected = p.id === regSelectedStaffId;
 
                 if (isDrawn) {
-                    const slotInfo = regularShiftConfig.slots.find(s => s.order === p.drawnOrder);
+                    const slotInfo = regularShiftConfig.slots.find(s => String(s.order) === String(p.drawnOrder));
                     const sdText = slotInfo && slotInfo.serviceDesk ? '・服務台✓' : '';
                     return `
                         <button disabled class="p-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 flex flex-col items-center justify-center cursor-not-allowed">
@@ -2364,11 +2497,17 @@
             mysteryBox.classList.add('animate-shake');
             lucide.createIcons();
 
-            const maxOrder = regularShiftConfig.slots.length;
+            const sampleOrders = regularShiftConfig.slots.map(s => s.order);
             const shuffleInterval = setInterval(() => {
-                const randNum = Math.floor(Math.random() * maxOrder) + 1;
-                mysteryText.textContent = `第 ${randNum} 號`;
+                const randOrder = sampleOrders[Math.floor(Math.random() * sampleOrders.length)];
+                mysteryText.textContent = `第 ${randOrder} 號`;
             }, 80);
+
+            // ===== 有連雲端：由 Apps Script 統一發籤並上鎖，避免多人同時抽到同一序號 =====
+            if (API_URL) {
+                drawRegularViaCloud(person.id, shuffleInterval);
+                return;
+            }
 
             setTimeout(() => {
                 clearInterval(shuffleInterval);
@@ -2383,7 +2522,7 @@
                 person.drawnTime = timeStr;
                 saveState();
 
-                const slotInfo = regularShiftConfig.slots.find(s => s.order === wonOrder);
+                const slotInfo = regularShiftConfig.slots.find(s => String(s.order) === String(wonOrder));
                 const hasServiceDesk = slotInfo && slotInfo.serviceDesk;
                 const monthText = slotInfo && slotInfo.normalMonth ? slotInfo.normalMonth : '未填寫';
 
@@ -2413,6 +2552,72 @@
             }, 1200);
         }
 
+        async function drawRegularViaCloud(staffId, shuffleInterval) {
+            const minWait = new Promise(r => setTimeout(r, 1200));
+            let result;
+            try {
+                await flushPush();
+                const both = await Promise.all([
+                    apiPost({ action: 'drawRegular', staffId: staffId }),
+                    minWait
+                ]);
+                result = both[0];
+            } catch (e) {
+                await minWait;
+                result = { ok: false, msg: '連線失敗，請再按一次「立即盲選抽順序」' };
+            }
+
+            clearInterval(shuffleInterval);
+            document.getElementById('reg-mystery-box').classList.remove('animate-shake');
+
+            if (result.state) {
+                if (Array.isArray(result.state.dateConfigs)) {
+                    dateConfigs = result.state.dateConfigs;
+                }
+                if (result.state.regularShiftConfig && Array.isArray(result.state.regularShiftConfig.slots)) {
+                    regularShiftConfig = result.state.regularShiftConfig;
+                }
+                lastCloudJson = JSON.stringify({ dateConfigs, regularShiftConfig });
+                saveLocalOnly();
+            }
+
+            isDrawing = false;
+            regSelectedStaffId = null;
+
+            if (!result.ok) {
+                showToast(result.msg || '正常班抽籤失敗', 'error');
+                renderRegularStaffStage();
+                return;
+            }
+
+            setSyncStatus('ok', '已同步到雲端');
+            const wonOrder = result.order;
+            const slotInfo = regularShiftConfig.slots.find(s => String(s.order) === String(wonOrder));
+            const hasServiceDesk = slotInfo && slotInfo.serviceDesk;
+            const monthText = slotInfo && slotInfo.normalMonth ? slotInfo.normalMonth : '未填寫';
+
+            document.getElementById('modal-staff-name').textContent = `${regularShiftConfig.title || '正常班順序'} ｜ ${result.name}`;
+            document.getElementById('modal-result-subtitle').textContent = '您抽中的正常班序號為';
+            document.getElementById('modal-shift-result').textContent = `第 ${wonOrder} 號`;
+
+            const extraEl = document.getElementById('modal-regular-extra');
+            extraEl.classList.remove('hidden');
+            extraEl.innerHTML = `
+                <span class="px-2.5 py-1 rounded-lg ${hasServiceDesk ? 'bg-teal-100 text-teal-800' : 'bg-slate-200/80 text-slate-600'}">
+                    服務台：${hasServiceDesk ? '✓ 需輪值' : '無'}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
+                    正常月份：${monthText}
+                </span>
+            `;
+            document.getElementById('result-modal').classList.remove('hidden');
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            }
+            renderRegularStaffStage();
+        }
+
         function copyRegularResults() {
             if (!regularShiftConfig || !regularShiftConfig.session.active) return;
             const title = regularShiftConfig.title || '正常班順序及輪值服務台月份表';
@@ -2420,7 +2625,7 @@
             text += `序號 | 服務台 | 正常月份 | 姓名(抽籤)\n`;
             text += `------------------------------------\n`;
             regularShiftConfig.slots.forEach(slot => {
-                const winner = regularShiftConfig.session.participants.find(p => p.drawnOrder === slot.order);
+                const winner = regularShiftConfig.session.participants.find(p => String(p.drawnOrder) === String(slot.order));
                 const sd = slot.serviceDesk ? '✓' : '　';
                 const month = slot.normalMonth || '-';
                 const name = winner ? winner.name : '(尚未抽出)';
