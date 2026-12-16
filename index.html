@@ -372,13 +372,13 @@
 
 
         <!-- ==================== 同仁抽班模式 ==================== -->
-        <section id="view-staff" class="hidden space-y-6">
+        <section id="view-staff" class="hidden space-y-4">
             
             <!-- 抽班日期切換與橫幅 -->
-            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="bg-white rounded-2xl p-4 sm:px-6 sm:py-4 border border-slate-200 shadow-sm space-y-3">
                 <!-- 日期選擇器 (當有多天時可切換) -->
-                <div id="staff-date-selector-bar" class="hidden border-b border-slate-100 pb-4">
-                    <div class="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1.5">
+                <div id="staff-date-selector-bar" class="hidden border-b border-slate-100 pb-3">
+                    <div class="text-xs font-bold text-slate-500 mb-1.5 flex items-center gap-1.5">
                         <i data-lucide="calendar-check" class="w-4 h-4 text-indigo-600"></i>
                         <span>請先選擇要進行抽班的日期：</span>
                     </div>
@@ -387,26 +387,26 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-1.5">
                             <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
                             <span id="display-date">尚未設定日期</span>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">同仁自助盲選抽班區</h2>
-                        <p class="text-sm text-slate-500 mt-1">請確認上方日期後，在下方選擇您的姓名並點擊「盲選抽班」按鈕！</p>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">同仁自助盲選抽班區</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">請確認上方日期後，在左側選擇您的姓名並點擊「盲選抽班」，右側完整呈現所有抽班結果！</p>
                     </div>
 
                     <!-- 抽籤進度條 -->
-                    <div class="w-full sm:w-64 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <div class="w-full sm:w-64 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
+                        <div class="flex justify-between text-xs font-bold mb-1">
                             <span class="text-slate-600">當日抽班進度</span>
                             <span id="progress-text" class="text-indigo-600">0 / 0 人</span>
                         </div>
-                        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
-                            <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
-                        <div class="mt-2 text-right">
+                        <div class="mt-1.5 text-right">
                             <span id="remaining-tickets" class="text-xs text-slate-500 font-medium">剩餘 0 支籤</span>
                         </div>
                     </div>
@@ -425,49 +425,49 @@
                 </button>
             </div>
 
-            <!-- 抽班互動主舞台 -->
-            <div id="staff-active-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 抽班互動主舞台 (滿版雙欄並列，完整呈現不捲動) -->
+            <div id="staff-active-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 
-                <!-- 左側：挑選姓名與盲選抽班按鈕區 (7欄) -->
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <!-- 左側：挑選姓名與盲選抽班按鈕區 (6欄) -->
+                <div class="lg:col-span-6">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                         <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
                             <span class="bg-indigo-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">1</span>
                             請點選您的姓名
                         </h3>
                         
                         <!-- 同仁按鈕選擇網格 -->
-                        <div id="staff-selector-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mb-6">
+                        <div id="staff-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
                             <!-- 由 JS 動態生成 -->
                         </div>
 
-                        <hr class="border-slate-100 my-5">
+                        <hr class="border-slate-100 my-4">
 
                         <!-- 盲選抽班操作台 -->
-                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 text-center relative overflow-hidden">
-                            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center justify-center gap-2">
+                        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 text-center relative overflow-hidden">
+                            <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center justify-center gap-2">
                                 <span class="bg-indigo-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
                                 確認身分後進行盲選
                             </h3>
 
                             <!-- 當前選中人員顯示 -->
-                            <div id="selected-user-banner" class="mb-5 py-2 px-4 rounded-xl bg-white border border-slate-200 inline-block shadow-sm">
-                                <span class="text-sm text-slate-500">目前選擇人員：</span>
-                                <span id="selected-user-name" class="text-base font-bold text-slate-400">尚未選擇</span>
+                            <div id="selected-user-banner" class="mb-3 py-1.5 px-4 rounded-xl bg-white border border-slate-200 inline-block shadow-sm">
+                                <span class="text-xs sm:text-sm text-slate-500">目前選擇人員：</span>
+                                <span id="selected-user-name" class="text-sm sm:text-base font-bold text-slate-400">尚未選擇</span>
                             </div>
 
                             <!-- 神秘盲盒視覺卡片 -->
-                            <div class="my-4 flex justify-center">
-                                <div id="mystery-box" class="w-36 h-44 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 p-1 shadow-xl flex items-center justify-center transition-all">
-                                    <div class="w-full h-full bg-slate-900/90 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center text-white p-3">
-                                        <i id="mystery-icon" data-lucide="help-circle" class="w-12 h-12 text-amber-400 mb-2"></i>
-                                        <span id="mystery-text" class="text-sm font-bold tracking-wider text-indigo-200">神秘盲選籤</span>
+                            <div class="my-2 flex justify-center">
+                                <div id="mystery-box" class="w-32 h-36 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 p-1 shadow-lg flex items-center justify-center transition-all">
+                                    <div class="w-full h-full bg-slate-900/90 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center text-white p-2.5">
+                                        <i id="mystery-icon" data-lucide="help-circle" class="w-10 h-10 text-amber-400 mb-1.5"></i>
+                                        <span id="mystery-text" class="text-xs sm:text-sm font-bold tracking-wider text-indigo-200">神秘盲選籤</span>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- 盲選抽班大按鈕 -->
-                            <button id="btn-draw" onclick="executeBlindDraw()" disabled class="mt-4 w-full sm:w-72 py-4 px-6 rounded-2xl font-bold text-lg shadow-lg transition-all flex items-center justify-center gap-2 mx-auto bg-slate-300 text-slate-500 cursor-not-allowed">
+                            <button id="btn-draw" onclick="executeBlindDraw()" disabled class="mt-3 w-full sm:w-64 py-3.5 px-5 rounded-2xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 mx-auto bg-slate-300 text-slate-500 cursor-not-allowed">
                                 <i data-lucide="sparkles" class="w-5 h-5"></i>
                                 <span>請先點選上方姓名</span>
                             </button>
@@ -475,12 +475,12 @@
                     </div>
                 </div>
 
-                <!-- 右側：即時抽班結果看板 (5欄) -->
-                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <!-- 右側：即時抽班結果看板 (6欄，雙欄網格展開完整呈現不捲動) -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
                         <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                             <i data-lucide="list-checks" class="w-5 h-5 text-emerald-600"></i>
-                            抽班結果即時榜
+                            抽班結果即時榜（完整總覽）
                         </h3>
                         <div class="flex items-center flex-wrap gap-1.5">
                             <button onclick="copyResults()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition flex items-center gap-1" title="複製當日結果">
@@ -495,8 +495,8 @@
                         </div>
                     </div>
 
-                    <!-- 結果列表 -->
-                    <div id="results-list" class="flex-grow space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
+                    <!-- 結果列表 (滿版多欄展開，所有同仁一目了然) -->
+                    <div id="results-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <!-- 由 JS 動態生成 -->
                     </div>
                 </div>
@@ -1733,7 +1733,7 @@
 
                 if (isDrawn) {
                     return `
-                        <button disabled class="p-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 flex flex-col items-center justify-center cursor-not-allowed">
+                        <button disabled class="p-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 flex flex-col items-center justify-center cursor-not-allowed">
                             <span class="text-sm font-bold line-through">${p.name}</span>
                             <span class="text-xs font-extrabold text-indigo-600 mt-0.5 bg-indigo-50 px-2 py-0.5 rounded">${p.drawnShift}</span>
                         </button>
@@ -1741,7 +1741,7 @@
                 }
 
                 return `
-                    <button onclick="selectStaffForDraw('${p.id}')" class="p-3 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${isSelected ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-md scale-105' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-slate-50'}">
+                    <button onclick="selectStaffForDraw('${p.id}')" class="p-2.5 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${isSelected ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-md scale-105' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-slate-50'}">
                         <span class="text-sm font-bold">${p.name}</span>
                         <span class="text-[11px] mt-0.5 ${isSelected ? 'text-indigo-600 font-semibold' : 'text-slate-400'}">${isSelected ? '已選擇' : '點擊選擇'}</span>
                     </button>
@@ -1755,18 +1755,7 @@
             renderResultsList();
             lucide.createIcons();
         }
-
-        function selectStaffForDraw(id) {
-            if (isDrawing) return;
-            const currCfg = getActiveStaffConfig();
-            if (!currCfg) return;
-            const person = currCfg.session.participants.find(p => p.id === id);
-            if (!person || person.drawnShift !== null) return;
-
-            selectedStaffId = id;
-            renderStaffStage();
-        }
-
+// ... existing code ... -->
         function updateDrawControlPanel() {
             const currCfg = getActiveStaffConfig();
             const nameDisplay = document.getElementById('selected-user-name');
@@ -1775,142 +1764,23 @@
 
             if (!selectedStaffId || !currCfg) {
                 nameDisplay.textContent = '尚未選擇';
-                nameDisplay.className = 'text-base font-bold text-slate-400';
+                nameDisplay.className = 'text-sm sm:text-base font-bold text-slate-400';
                 btnDraw.disabled = true;
-                btnDraw.className = 'mt-4 w-full sm:w-72 py-4 px-6 rounded-2xl font-bold text-lg shadow-sm transition-all flex items-center justify-center gap-2 mx-auto bg-slate-300 text-slate-500 cursor-not-allowed';
+                btnDraw.className = 'mt-3 w-full sm:w-64 py-3.5 px-5 rounded-2xl font-bold text-base shadow-sm transition-all flex items-center justify-center gap-2 mx-auto bg-slate-300 text-slate-500 cursor-not-allowed';
                 btnDraw.innerHTML = `<i data-lucide="mouse-pointer-click" class="w-5 h-5"></i><span>請先點選上方姓名</span>`;
                 mysteryText.textContent = '等待選擇人員';
             } else {
                 const person = currCfg.session.participants.find(p => p.id === selectedStaffId);
                 nameDisplay.textContent = person.name;
-                nameDisplay.className = 'text-lg font-extrabold text-indigo-600';
+                nameDisplay.className = 'text-base sm:text-lg font-extrabold text-indigo-600';
                 btnDraw.disabled = false;
-                btnDraw.className = 'mt-4 w-full sm:w-72 py-4 px-6 rounded-2xl font-bold text-lg shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2 mx-auto bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700 active:scale-95 cursor-pointer';
+                btnDraw.className = 'mt-3 w-full sm:w-64 py-3.5 px-5 rounded-2xl font-bold text-base shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2 mx-auto bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700 active:scale-95 cursor-pointer';
                 btnDraw.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5"></i><span>立即盲選抽班</span>`;
                 mysteryText.textContent = `${person.name} 的專屬盲籤`;
             }
             lucide.createIcons();
         }
-
-        // 執行盲選抽籤動畫與邏輯
-        function executeBlindDraw() {
-            const currCfg = getActiveStaffConfig();
-            if (isDrawing || !selectedStaffId || !currCfg || currCfg.session.ticketPool.length === 0) return;
-
-            const session = currCfg.session;
-            const person = session.participants.find(p => p.id === selectedStaffId);
-            if (!person || person.drawnShift !== null) return;
-
-            isDrawing = true;
-            const btnDraw = document.getElementById('btn-draw');
-            const mysteryBox = document.getElementById('mystery-box');
-            const mysteryText = document.getElementById('mystery-text');
-
-            // 鎖定按鈕並啟動搖晃動畫
-            btnDraw.disabled = true;
-            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>正在開啟盲選籤...</span>`;
-            mysteryBox.classList.add('animate-shake');
-            lucide.createIcons();
-
-            // 模擬快速跳動班別代號的視覺緊張感
-            const sampleCodes = currCfg.shifts.map(s => s.code);
-            const shuffleInterval = setInterval(() => {
-                const randomCode = sampleCodes[Math.floor(Math.random() * sampleCodes.length)];
-                mysteryText.textContent = randomCode;
-            }, 80);
-
-            // ===== 有連雲端：由 Apps Script 統一抽籤，避免兩台電腦同時抽到同一支籤 =====
-            if (API_URL) {
-                drawViaCloud(currCfg.date, person.id, shuffleInterval);
-                return;
-            }
-
-            // 1.2 秒後揭曉結果
-            setTimeout(() => {
-                clearInterval(shuffleInterval);
-                mysteryBox.classList.remove('animate-shake');
-
-                // 從當日已洗牌的籤筒中隨機抽取一支
-                const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
-                const wonShift = session.ticketPool.splice(randomIndex, 1)[0];
-
-                // 紀錄結果
-                const now = new Date();
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                person.drawnShift = wonShift;
-                person.drawnTime = timeStr;
-                saveState();
-
-                // 顯示結果彈窗與撒花特效
-                document.getElementById('modal-staff-name').textContent = `${currCfg.date} ｜ ${person.name}`;
-                document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
-                document.getElementById('modal-shift-result').textContent = wonShift;
-                document.getElementById('modal-regular-extra').classList.add('hidden');
-                document.getElementById('result-modal').classList.remove('hidden');
-
-                if (typeof confetti === 'function') {
-                    confetti({
-                        particleCount: 70,
-                        spread: 60,
-                        origin: { y: 0.6 }
-                    });
-                }
-
-                isDrawing = false;
-                selectedStaffId = null;
-                renderStaffStage();
-            }, 1200);
-        }
-
-        async function drawViaCloud(dateStr, staffId, shuffleInterval) {
-            const minWait = new Promise(r => setTimeout(r, 1200));
-            let result;
-            try {
-                await flushPush();
-                const both = await Promise.all([
-                    apiPost({ action: 'draw', date: dateStr, staffId: staffId }),
-                    minWait
-                ]);
-                result = both[0];
-            } catch (e) {
-                await minWait;
-                result = { ok: false, msg: '連線失敗，請再按一次「立即盲選抽班」' };
-            }
-
-            clearInterval(shuffleInterval);
-            document.getElementById('mystery-box').classList.remove('animate-shake');
-
-            if (result.state && Array.isArray(result.state.dateConfigs)) {
-                dateConfigs = result.state.dateConfigs;
-                lastCloudJson = JSON.stringify(dateConfigs);
-                saveLocalOnly();
-            }
-
-            isDrawing = false;
-            selectedStaffId = null;
-
-            if (!result.ok) {
-                showToast(result.msg || '抽籤失敗', 'error');
-                renderStaffStage();
-                return;
-            }
-
-            setSyncStatus('ok', '已同步到雲端');
-            document.getElementById('modal-staff-name').textContent = `${dateStr} ｜ ${result.name}`;
-            document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
-            document.getElementById('modal-shift-result').textContent = result.shift;
-            document.getElementById('modal-regular-extra').classList.add('hidden');
-            document.getElementById('result-modal').classList.remove('hidden');
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-            }
-            renderStaffStage();
-        }
-
-        function closeResultModal() {
-            document.getElementById('result-modal').classList.add('hidden');
-        }
-
+// ... existing code ... -->
         function renderResultsList() {
             const currCfg = getActiveStaffConfig();
             if (!currCfg) return;
@@ -1926,31 +1796,31 @@
             container.innerHTML = sorted.map(p => {
                 if (p.drawnShift) {
                     return `
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">
+                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                                     ${p.name.charAt(0)}
                                 </div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-sm">${p.name}</div>
-                                    <div class="text-[11px] text-slate-400">抽籤時間 ${p.drawnTime}</div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-800 text-sm truncate">${p.name}</div>
+                                    <div class="text-[10px] text-slate-400 leading-tight">${p.drawnTime}</div>
                                 </div>
                             </div>
-                            <span class="px-3.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-extrabold text-base shadow-sm">
+                            <span class="px-3 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-extrabold text-sm shadow-xs shrink-0">
                                 ${p.drawnShift}
                             </span>
                         </div>
                     `;
                 } else {
                     return `
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 opacity-70">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center">
+                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 opacity-75">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center shrink-0">
                                     ${p.name.charAt(0)}
                                 </div>
-                                <div class="font-medium text-slate-600 text-sm">${p.name}</div>
+                                <div class="font-medium text-slate-600 text-sm truncate">${p.name}</div>
                             </div>
-                            <span class="text-xs font-medium text-slate-400 px-2.5 py-1 rounded-md bg-white border border-slate-200">
+                            <span class="text-xs font-medium text-slate-400 px-2 py-0.5 rounded-md bg-white border border-slate-200 shrink-0">
                                 尚未抽班
                             </span>
                         </div>
