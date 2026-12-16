@@ -96,32 +96,42 @@
     <!-- 主內容區 (滿版寬度呈現) -->
     <main class="flex-grow max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-        <!-- 抽籤類型切換器 (1~5 項模組) -->
-        <div class="mb-4 bg-white rounded-2xl p-2 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-            <button id="lottery-type-daily" onclick="switchLotteryType('daily')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-100">
-                <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
-                <span class="truncate">1. 抽當日班別與名額</span>
-                <span id="badge-status-daily" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-400/20 border border-current shrink-0">可抽籤</span>
+        <!-- 抽籤類型切換器 (1~5 項模組：高辨識度卡片頁籤) -->
+        <div class="mb-5 bg-slate-100/90 rounded-2xl p-2.5 border-2 border-slate-200/90 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <button id="lottery-type-daily" onclick="switchLotteryType('daily')" class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-indigo-600 text-white border-2 border-indigo-700 shadow-md ring-2 ring-indigo-300">
+                <span class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">1. 抽當日班別與名額</span>
+                </span>
+                <span id="badge-status-daily" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold shadow-xs shrink-0">● 可抽籤</span>
             </button>
-            <button id="lottery-type-regular" onclick="switchLotteryType('regular')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                <i data-lucide="list-ordered" class="w-4 h-4 shrink-0"></i>
-                <span class="truncate">2. 正常班順序及服務台</span>
-                <span id="badge-status-regular" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">可抽籤</span>
+            <button id="lottery-type-regular" onclick="switchLotteryType('regular')" class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50/60 hover:text-teal-800 shadow-xs">
+                <span class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="list-ordered" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">2. 正常班順序及服務台</span>
+                </span>
+                <span id="badge-status-regular" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold shadow-xs shrink-0">● 可抽籤</span>
             </button>
-            <button id="lottery-type-number" onclick="switchLotteryType('number')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                <i data-lucide="hash" class="w-4 h-4 shrink-0"></i>
-                <span class="truncate">3. 籤號抽籤</span>
-                <span id="badge-status-number" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">可抽籤</span>
+            <button id="lottery-type-number" onclick="switchLotteryType('number')" class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 hover:text-amber-800 shadow-xs">
+                <span class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="hash" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">3. 籤號抽籤</span>
+                </span>
+                <span id="badge-status-number" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold shadow-xs shrink-0">● 可抽籤</span>
             </button>
-            <button id="lottery-type-cleaning" onclick="switchLotteryType('cleaning')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-                <span class="truncate">4. 整潔區域抽籤</span>
-                <span id="badge-status-cleaning" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">可抽籤</span>
+            <button id="lottery-type-cleaning" onclick="switchLotteryType('cleaning')" class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 hover:text-sky-800 shadow-xs">
+                <span class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">4. 整潔區域抽籤</span>
+                </span>
+                <span id="badge-status-cleaning" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold shadow-xs shrink-0">● 可抽籤</span>
             </button>
-            <button id="lottery-type-form" onclick="switchLotteryType('form')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
-                <span class="truncate">5. 表單認養抽籤</span>
-                <span id="badge-status-form" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">可抽籤</span>
+            <button id="lottery-type-form" onclick="switchLotteryType('form')" class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-purple-400 hover:bg-purple-50/60 hover:text-purple-800 shadow-xs">
+                <span class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">5. 表單認養抽籤</span>
+                </span>
+                <span id="badge-status-form" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold shadow-xs shrink-0">● 可抽籤</span>
             </button>
         </div>
 
@@ -1996,9 +2006,9 @@
                 if (statusMap[t]) {
                     badge.classList.remove('hidden');
                     if (currentLotteryType === t) {
-                        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-white/25 text-white font-bold shrink-0';
+                        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-white text-emerald-700 font-extrabold shadow-xs shrink-0';
                     } else {
-                        badge.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold shrink-0';
+                        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold shadow-xs shrink-0';
                     }
                 } else {
                     badge.classList.add('hidden');
@@ -2192,23 +2202,22 @@
             const btnCleaning = document.getElementById('lottery-type-cleaning');
             const btnForm = document.getElementById('lottery-type-form');
 
-            const inactiveClass = 'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900';
-            btnDaily.className = inactiveClass;
-            btnRegular.className = inactiveClass;
-            btnNumber.className = inactiveClass;
-            btnCleaning.className = inactiveClass;
-            btnForm.className = inactiveClass;
+            btnDaily.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-800 shadow-xs';
+            btnRegular.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50/60 hover:text-teal-800 shadow-xs';
+            btnNumber.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 hover:text-amber-800 shadow-xs';
+            btnCleaning.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 hover:text-sky-800 shadow-xs';
+            btnForm.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-white text-slate-700 border-2 border-slate-200 hover:border-purple-400 hover:bg-purple-50/60 hover:text-purple-800 shadow-xs';
 
             if (type === 'daily') {
-                btnDaily.className = 'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-100';
+                btnDaily.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-indigo-600 text-white border-2 border-indigo-700 shadow-md ring-2 ring-indigo-300';
             } else if (type === 'regular') {
-                btnRegular.className = 'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-teal-600 text-white shadow-md shadow-teal-100';
+                btnRegular.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-teal-600 text-white border-2 border-teal-700 shadow-md ring-2 ring-teal-300';
             } else if (type === 'number') {
-                btnNumber.className = 'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-600 text-white shadow-md shadow-amber-100';
+                btnNumber.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-amber-600 text-white border-2 border-amber-700 shadow-md ring-2 ring-amber-300';
             } else if (type === 'cleaning') {
-                btnCleaning.className = 'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-md shadow-sky-100';
+                btnCleaning.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-sky-600 text-white border-2 border-sky-700 shadow-md ring-2 ring-sky-300';
             } else {
-                btnForm.className = 'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-600 text-white shadow-md shadow-purple-100';
+                btnForm.className = 'flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-purple-600 text-white border-2 border-purple-700 shadow-md ring-2 ring-purple-300';
             }
 
             updateLotteryTabBadges();
