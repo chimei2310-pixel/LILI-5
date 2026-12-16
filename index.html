@@ -56,7 +56,7 @@
 
     <!-- 頂部導覽列 -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200">
                     <i data-lucide="dices" class="w-6 h-6"></i>
@@ -85,8 +85,20 @@
     <!-- 全域提示訊息區 (取代 alert) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
-    <!-- 主內容區 -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- 主內容區 (滿版寬度呈現) -->
+    <main class="flex-grow max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+        <!-- 抽籤類型切換器 (1. 抽當日班別與名額 vs 2. 抽正常班順序及輪值服務台月份) -->
+        <div class="mb-6 bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2">
+            <button id="lottery-type-daily" onclick="switchLotteryType('daily')" class="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-100">
+                <i data-lucide="calendar-clock" class="w-5 h-5 shrink-0"></i>
+                <span>1. 抽當日班別與名額</span>
+            </button>
+            <button id="lottery-type-regular" onclick="switchLotteryType('regular')" class="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                <i data-lucide="list-ordered" class="w-5 h-5 shrink-0"></i>
+                <span>2. 抽正常班順序及輪值服務台月份</span>
+            </button>
+        </div>
 
         <!-- ==================== 主管設定模式 ==================== -->
         <section id="view-admin" class="space-y-6">
@@ -248,6 +260,116 @@
             </div>
         </section>
 
+        <!-- ==================== 主管設定模式：2. 正常班順序及輪值服務台月份 ==================== -->
+        <section id="view-admin-regular" class="hidden space-y-6">
+            <!-- 標題與平衡儀表板 -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-grow">
+                    <div class="p-2.5 bg-teal-50 text-teal-600 rounded-xl shrink-0 self-start sm:self-center">
+                        <i data-lucide="table-properties" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex-grow">
+                        <label class="block text-xs text-slate-500 font-semibold mb-1">正常班輪值表標題／年度備註</label>
+                        <input type="text" id="regular-title-input" oninput="updateRegularTitle(this.value)" placeholder="例如：2027年 正常班順序及輪值服務台月份表" class="w-full max-w-md border border-slate-300 rounded-xl px-3.5 py-2 text-sm sm:text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50/70">
+                    </div>
+                </div>
+
+                <!-- 數量平衡儀表板 -->
+                <div class="flex items-center justify-between sm:justify-end gap-4 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 shrink-0">
+                    <div class="text-center">
+                        <div class="text-xs text-slate-500 font-medium">勾選抽籤同仁</div>
+                        <div id="reg-stat-staff-count" class="text-xl font-bold text-slate-800">0</div>
+                    </div>
+                    <div class="text-slate-300 font-bold text-lg">VS</div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-500 font-medium">序號籤總數</div>
+                        <div id="reg-stat-slot-count" class="text-xl font-bold text-teal-600">16</div>
+                    </div>
+                    <div id="reg-stat-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                        請確認人數
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雙欄維護區：左側序號與服務台/月份維護表、右側勾選同仁 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左欄：序號、服務台勾選、正常月份維護檔 (7欄) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-6 bg-teal-600 rounded-full"></span>
+                            <h2 class="text-lg font-bold text-slate-800">1. 維護正常班序號、服務台與正常月份</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="resetRegularDefaultSlots()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition" title="恢復為預設 1~16 號與服務台勾選">恢復預設16號</button>
+                            <button onclick="openAddModal('regularSlot')" class="text-xs px-2.5 py-1.5 rounded-lg border border-teal-200 bg-white text-teal-700 font-semibold hover:bg-teal-50 transition flex items-center gap-1" title="輸入指定籤號新增">
+                                <i data-lucide="hash" class="w-3.5 h-3.5"></i> 指定新增
+                            </button>
+                            <button onclick="addRegularSlot()" class="text-xs px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 transition flex items-center gap-1 shadow-sm">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增籤號
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">可自由新增、修改或刪除任意籤號序號，勾選是否輪值「<span class="font-bold text-teal-700">服務台 (✓)</span>」，並填寫對應「<span class="font-bold text-slate-700">正常月份</span>」。</p>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-sm text-center border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2 px-2 w-24 border-r border-slate-200">序號</th>
+                                    <th class="py-2 px-2 w-24 border-r border-slate-200">服務台</th>
+                                    <th class="py-2 px-2 border-r border-slate-200">正常月份</th>
+                                    <th class="py-2 px-2 w-28 border-r border-slate-200 text-slate-500">姓名(抽籤)</th>
+                                    <th class="py-2 px-2 w-14 text-slate-500">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="regular-admin-table-body" class="divide-y divide-slate-200 bg-white">
+                                <!-- 由 JS 動態生成 1~16 列 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 右欄：勾選參與抽正常班同仁 (5欄) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-6 bg-emerald-500 rounded-full"></span>
+                            <h2 class="text-lg font-bold text-slate-800">2. 勾選參與抽籤同仁</h2>
+                        </div>
+                        <div class="flex space-x-1.5">
+                            <button onclick="selectTop16RegularStaff()" class="text-xs px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-700 font-medium hover:bg-teal-100 transition">勾前16位</button>
+                            <button onclick="toggleAllRegularStaff(true)" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">全選</button>
+                            <button onclick="toggleAllRegularStaff(false)" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">全不選</button>
+                            <button onclick="openAddModal('staff')" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 font-semibold hover:bg-emerald-100 transition flex items-center gap-1">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> 新增
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">請勾選本次參與抽正常班順序的同仁（人數需與左側序號總數一致）。</p>
+
+                    <div id="regular-admin-staff-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- 由 JS 動態生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 啟動正常班抽籤按鈕區 -->
+            <div class="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-2xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        確認序號維護表無誤，產生正常班順序盲選籤筒
+                    </h3>
+                    <p class="text-teal-100 text-sm mt-1">系統將把序號 1～N 洗牌放入盲選籤筒，同仁抽中序號後將自動對應服務台與正常月份。</p>
+                </div>
+                <button onclick="startRegularLotterySession()" class="w-full sm:w-auto px-6 py-3.5 bg-white text-teal-700 font-bold rounded-xl shadow-md hover:bg-teal-50 active:scale-95 transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                    <span>建立正常班籤筒並前往抽班</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
 
         <!-- ==================== 同仁抽班模式 ==================== -->
         <section id="view-staff" class="hidden space-y-6">
@@ -382,6 +504,127 @@
             </div>
         </section>
 
+        <!-- ==================== 同仁抽班模式：2. 正常班順序及輪值服務台月份 ==================== -->
+        <section id="view-staff-regular" class="hidden space-y-4">
+            <!-- 橫幅與進度條 -->
+            <div class="bg-white rounded-2xl p-4 sm:px-6 sm:py-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold mb-1.5">
+                        <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
+                        <span id="reg-display-title">正常班順序及輪值服務台月份表</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">正常班順序與服務台月份盲選區</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">請在左側點選您的姓名進行盲選，右側完整呈現所有序號抽籤結果！</p>
+                </div>
+
+                <!-- 抽籤進度條 -->
+                <div class="w-full sm:w-64 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-slate-600">正常班抽籤進度</span>
+                        <span id="reg-progress-text" class="text-teal-600">0 / 0 人</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                        <div id="reg-progress-bar" class="bg-teal-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="mt-1.5 text-right">
+                        <span id="reg-remaining-tickets" class="text-xs text-slate-500 font-medium">剩餘 0 支序號籤</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 未建立正常班籤筒時的空狀態提示 -->
+            <div id="reg-staff-empty-state" class="hidden bg-white rounded-2xl p-12 border border-slate-200 text-center space-y-4">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="inbox" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">目前尚未建立正常班順序籤筒</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">請先切換至「主管設定」，維護序號、服務台勾選與正常月份並勾選參與同仁後，點擊建立籤筒。</p>
+                <button onclick="switchMode('admin')" class="px-5 py-2.5 bg-teal-600 text-white font-semibold rounded-xl hover:bg-teal-700 transition">
+                    前往主管設定
+                </button>
+            </div>
+
+            <!-- 正常班抽籤互動主舞台 (滿版雙欄並列) -->
+            <div id="reg-staff-active-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- 左側：挑選姓名與盲選按鈕 (5欄) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="bg-teal-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                            請點選您的姓名
+                        </h3>
+
+                        <div id="reg-staff-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                            <!-- 由 JS 動態生成 -->
+                        </div>
+
+                        <hr class="border-slate-100 my-4">
+
+                        <!-- 盲選操作台 -->
+                        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 text-center relative overflow-hidden">
+                            <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center justify-center gap-2">
+                                <span class="bg-teal-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                                確認身分後進行盲選
+                            </h3>
+
+                            <div class="mb-3 py-1.5 px-4 rounded-xl bg-white border border-slate-200 inline-block shadow-sm">
+                                <span class="text-xs sm:text-sm text-slate-500">目前選擇人員：</span>
+                                <span id="reg-selected-user-name" class="text-sm sm:text-base font-bold text-slate-400">尚未選擇</span>
+                            </div>
+
+                            <div class="my-2 flex justify-center">
+                                <div id="reg-mystery-box" class="w-32 h-36 rounded-2xl bg-gradient-to-br from-teal-500 via-emerald-600 to-cyan-600 p-1 shadow-lg flex items-center justify-center transition-all">
+                                    <div class="w-full h-full bg-slate-900/90 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center text-white p-2.5">
+                                        <i data-lucide="hash" class="w-10 h-10 text-amber-400 mb-1.5"></i>
+                                        <span id="reg-mystery-text" class="text-xs sm:text-sm font-bold tracking-wider text-teal-200">神秘序號籤</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="reg-btn-draw" onclick="executeRegularBlindDraw()" disabled class="mt-3 w-full sm:w-64 py-3.5 px-5 rounded-2xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 mx-auto bg-slate-300 text-slate-500 cursor-not-allowed">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                                <span>請先點選上方姓名</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：即時正常班順序與服務台月份結果表 (7欄，完整展開不捲動) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="table" class="w-5 h-5 text-teal-600"></i>
+                            正常班順序及輪值服務台月份結果表（完整總覽）
+                        </h3>
+                        <div class="flex items-center flex-wrap gap-1.5">
+                            <button onclick="copyRegularResults()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製結果
+                            </button>
+                            <button onclick="exportRegularToExcel()" class="text-xs px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 shadow-sm transition flex items-center gap-1">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> 匯出正常班 Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-sm text-center border-collapse">
+                            <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2 px-3 w-16 border-r border-slate-200">序號</th>
+                                    <th class="py-2 px-3 w-20 border-r border-slate-200">服務台</th>
+                                    <th class="py-2 px-3 w-32 border-r border-slate-200">正常月份</th>
+                                    <th class="py-2 px-3">姓名(抽籤)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reg-results-table-body" class="divide-y divide-slate-200 bg-white">
+                                <!-- 由 JS 動態生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- 抽中結果彈出視窗 (Modal) -->
@@ -394,8 +637,9 @@
             <h3 class="text-xl font-bold text-slate-800 mb-4">恭喜完成盲選抽班！</h3>
             
             <div class="bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-2xl py-6 px-4 mb-6">
-                <div class="text-xs text-slate-500 font-semibold mb-1">您抽中的班表代號為</div>
+                <div id="modal-result-subtitle" class="text-xs text-slate-500 font-semibold mb-1">您抽中的班表代號為</div>
                 <div id="modal-shift-result" class="text-4xl font-extrabold text-indigo-700 tracking-wide">D⁶</div>
+                <div id="modal-regular-extra" class="hidden mt-3 pt-3 border-t border-indigo-200/70 flex items-center justify-center gap-2 text-sm font-bold"></div>
             </div>
 
             <button onclick="closeResultModal()" class="w-full py-3.5 bg-indigo-600 text-white font-bold rounded-xl shadow-md hover:bg-indigo-700 active:scale-95 transition">
@@ -507,6 +751,40 @@
         let addModalType = '';
         let pendingDeleteStaff = null;
 
+        // 抽籤類型 ('daily': 1.抽當日班別與名額 / 'regular': 2.抽正常班順序及輪值服務台月份)
+        let currentLotteryType = 'daily';
+        let currentUiMode = 'admin'; // 'admin' | 'staff'
+        let regularShiftConfig = null;
+        let regSelectedStaffId = null;
+
+        // 依據上傳圖片預設 1~16 號 (其中 3, 4, 7, 8, 11, 12, 15, 16 勾選服務台)
+        const DEFAULT_SERVICE_DESK_ORDERS = [3, 4, 7, 8, 11, 12, 15, 16];
+
+        function createDefaultRegularConfig() {
+            const slots = [];
+            for (let i = 1; i <= 16; i++) {
+                slots.push({
+                    order: i,
+                    serviceDesk: DEFAULT_SERVICE_DESK_ORDERS.includes(i),
+                    normalMonth: ''
+                });
+            }
+            return {
+                title: '正常班順序及輪值服務台月份表',
+                slots,
+                staffList: MASTER_STAFF.map((u, idx) => ({
+                    id: `u_${idx + 1}`,
+                    name: u.name,
+                    checked: idx < 16
+                })),
+                session: {
+                    active: false,
+                    ticketPool: [],
+                    participants: []
+                }
+            };
+        }
+
         function formatDateStr(dateObj) {
             const yyyy = dateObj.getFullYear();
             const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -589,9 +867,9 @@
             pushChain = pushChain.then(async () => {
                 setSyncStatus('sync', '同步中…');
                 try {
-                    const r = await apiPost({ action: 'save', rebuild: !!rebuild, state: { dateConfigs } });
+                    const r = await apiPost({ action: 'save', rebuild: !!rebuild, state: { dateConfigs, regularShiftConfig } });
                     if (r.ok) {
-                        lastCloudJson = JSON.stringify(r.state.dateConfigs);
+                        lastCloudJson = JSON.stringify({ dateConfigs: r.state.dateConfigs, regularShiftConfig: r.state.regularShiftConfig || null });
                         setSyncStatus('ok', '已同步到雲端');
                     } else {
                         setSyncStatus('error', '雲端儲存失敗：' + (r.msg || ''));
@@ -616,24 +894,31 @@
         // 從雲端抓最新資料（同仁抽班畫面每 4 秒自動執行一次）
         async function refreshFromCloud(force = false) {
             if (!API_URL || isDrawing || pushTimer) return;
-            const staffVisible = !document.getElementById('view-staff').classList.contains('hidden');
+            const staffVisible = currentUiMode === 'staff';
             if (!staffVisible && !force) return;
             await pushChain;
             try {
                 const d = await apiGet();
                 if (!d.ok || !d.state || !Array.isArray(d.state.dateConfigs)) return;
-                const json = JSON.stringify(d.state.dateConfigs);
+                const json = JSON.stringify({ dateConfigs: d.state.dateConfigs, regularShiftConfig: d.state.regularShiftConfig || null });
                 setSyncStatus('ok', '已連線雲端（自動更新中）');
                 if (json === lastCloudJson && !force) return;
                 lastCloudJson = json;
                 dateConfigs = d.state.dateConfigs;
+                if (d.state.regularShiftConfig && Array.isArray(d.state.regularShiftConfig.slots)) {
+                    regularShiftConfig = d.state.regularShiftConfig;
+                }
                 if (!dateConfigs.some(c => c.date === activeAdminDate)) {
                     activeAdminDate = dateConfigs.length > 0 ? dateConfigs[0].date : '';
                 }
                 saveLocalOnly();
                 if (isDrawing) return;
-                if (!document.getElementById('view-staff').classList.contains('hidden')) {
-                    renderStaffStage();
+                if (currentUiMode === 'staff') {
+                    if (currentLotteryType === 'regular') {
+                        renderRegularStaffStage();
+                    } else {
+                        renderStaffStage();
+                    }
                 }
             } catch (e) {
                 setSyncStatus('error', '無法連線雲端，請檢查網路');
@@ -645,7 +930,9 @@
                 const payload = {
                     dateConfigs,
                     activeAdminDate,
-                    activeStaffDate
+                    activeStaffDate,
+                    regularShiftConfig,
+                    currentLotteryType
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
             } catch (e) {
@@ -675,6 +962,14 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
+                    if (parsed.regularShiftConfig && Array.isArray(parsed.regularShiftConfig.slots)) {
+                        regularShiftConfig = parsed.regularShiftConfig;
+                    } else {
+                        regularShiftConfig = createDefaultRegularConfig();
+                    }
+                    if (parsed.currentLotteryType === 'regular' || parsed.currentLotteryType === 'daily') {
+                        currentLotteryType = parsed.currentLotteryType;
+                    }
                     if (Array.isArray(parsed.dateConfigs) && parsed.dateConfigs.length > 0) {
                         dateConfigs = parsed.dateConfigs;
                         activeAdminDate = parsed.activeAdminDate || dateConfigs[0].date;
@@ -685,27 +980,67 @@
             } catch (e) {
                 console.warn('讀取 localStorage 失敗', e);
             }
+            if (!regularShiftConfig) {
+                regularShiftConfig = createDefaultRegularConfig();
+            }
             return false;
         }
 
+        function switchLotteryType(type) {
+            if (isDrawing) return;
+            currentLotteryType = type;
+            saveLocalOnly();
+
+            const btnDaily = document.getElementById('lottery-type-daily');
+            const btnRegular = document.getElementById('lottery-type-regular');
+
+            if (type === 'daily') {
+                btnDaily.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-100';
+                btnRegular.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900';
+            } else {
+                btnRegular.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-all bg-teal-600 text-white shadow-md shadow-teal-100';
+                btnDaily.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900';
+            }
+
+            switchMode(currentUiMode);
+        }
+
         function switchMode(mode) {
+            currentUiMode = mode;
             const adminView = document.getElementById('view-admin');
+            const adminRegularView = document.getElementById('view-admin-regular');
             const staffView = document.getElementById('view-staff');
+            const staffRegularView = document.getElementById('view-staff-regular');
             const tabAdmin = document.getElementById('tab-admin');
             const tabStaff = document.getElementById('tab-staff');
 
+            adminView.classList.add('hidden');
+            adminRegularView.classList.add('hidden');
+            staffView.classList.add('hidden');
+            staffRegularView.classList.add('hidden');
+
+            const activeTabColor = currentLotteryType === 'regular' ? 'text-teal-600' : 'text-indigo-600';
+
             if (mode === 'admin') {
-                adminView.classList.remove('hidden');
-                staffView.classList.add('hidden');
-                tabAdmin.className = 'flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+                tabAdmin.className = `flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white ${activeTabColor} shadow-sm`;
                 tabStaff.className = 'flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-                renderAdminView();
+                if (currentLotteryType === 'regular') {
+                    adminRegularView.classList.remove('hidden');
+                    renderRegularAdminView();
+                } else {
+                    adminView.classList.remove('hidden');
+                    renderAdminView();
+                }
             } else {
-                adminView.classList.add('hidden');
-                staffView.classList.remove('hidden');
-                tabStaff.className = 'flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+                tabStaff.className = `flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white ${activeTabColor} shadow-sm`;
                 tabAdmin.className = 'flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-                renderStaffStage();
+                if (currentLotteryType === 'regular') {
+                    staffRegularView.classList.remove('hidden');
+                    renderRegularStaffStage();
+                } else {
+                    staffView.classList.remove('hidden');
+                    renderStaffStage();
+                }
                 // 切到抽班畫面時，先把主管還沒送出的修改送上去，再抓雲端最新結果
                 if (API_URL) flushPush().then(() => refreshFromCloud(true));
             }
@@ -730,13 +1065,21 @@
             activeStaffDate = '';
             selectedStaffId = null;
 
+            // 重置正常班順序設定回預設 1~16 號
+            regularShiftConfig = createDefaultRegularConfig();
+            regSelectedStaffId = null;
+
             // 日期選擇框也清空，讓主管完全自行選擇日期
             document.getElementById('new-date-input').value = '';
 
             saveState({ rebuild: true });
             closeResetSystemModal();
-            renderAdminView();
-            showToast('系統已完全清空！請先選擇並新增要抽班的日期。', 'success');
+            if (currentLotteryType === 'regular') {
+                renderRegularAdminView();
+            } else {
+                renderAdminView();
+            }
+            showToast('系統已重置！日期清單已清空，正常班已恢復預設 1～16 號。', 'success');
         }
 
         function getActiveAdminConfig() {
@@ -1115,7 +1458,7 @@
             document.getElementById('delete-staff-modal').classList.add('hidden');
         }
 
-        // 確認從所有日期移除同仁，並清理進行中籤筒與抽籤紀錄
+        // 確認從所有日期與正常班名單移除同仁，並清理進行中籤筒與抽籤紀錄
         function confirmDeleteStaff() {
             if (!pendingDeleteStaff) return;
             const { id, name } = pendingDeleteStaff;
@@ -1149,19 +1492,54 @@
                 }
             });
 
+            // 同步從「正常班順序及輪值服務台月份」名單移除
+            if (regularShiftConfig) {
+                const regTarget = regularShiftConfig.staffList.find(u => u.id === id || (name && u.name === name));
+                if (regTarget) {
+                    removedAny = true;
+                    regularShiftConfig.staffList = regularShiftConfig.staffList.filter(u => u !== regTarget);
+                }
+                if (regularShiftConfig.session && Array.isArray(regularShiftConfig.session.participants)) {
+                    const rIdx = regularShiftConfig.session.participants.findIndex(p => p.id === id || (name && p.name === name));
+                    if (rIdx !== -1) {
+                        const regP = regularShiftConfig.session.participants[rIdx];
+                        if (regP.drawnOrder !== null && Array.isArray(regularShiftConfig.session.ticketPool)) {
+                            regularShiftConfig.session.ticketPool.push(regP.drawnOrder);
+                            for (let i = regularShiftConfig.session.ticketPool.length - 1; i > 0; i--) {
+                                const j = Math.floor(Math.random() * (i + 1));
+                                [regularShiftConfig.session.ticketPool[i], regularShiftConfig.session.ticketPool[j]] = [regularShiftConfig.session.ticketPool[j], regularShiftConfig.session.ticketPool[i]];
+                            }
+                        }
+                        regularShiftConfig.session.participants.splice(rIdx, 1);
+                    }
+                }
+            }
+
             if (selectedStaffId === id) {
                 selectedStaffId = null;
+            }
+            if (regSelectedStaffId === id) {
+                regSelectedStaffId = null;
             }
 
             closeDeleteStaffModal();
 
             if (removedAny) {
                 saveState();
-                renderAdminView();
-                if (!document.getElementById('view-staff').classList.contains('hidden')) {
-                    renderStaffStage();
+                if (currentUiMode === 'admin') {
+                    if (currentLotteryType === 'regular') {
+                        renderRegularAdminView();
+                    } else {
+                        renderAdminView();
+                    }
+                } else {
+                    if (currentLotteryType === 'regular') {
+                        renderRegularStaffStage();
+                    } else {
+                        renderStaffStage();
+                    }
                 }
-                showToast(`已移除同仁「${name}」並同步更新所有日期`, 'success');
+                showToast(`已移除同仁「${name}」並同步更新所有名單`, 'success');
             } else {
                 showToast(`找不到同仁「${name}」`, 'info');
             }
@@ -1465,7 +1843,9 @@
 
                 // 顯示結果彈窗與撒花特效
                 document.getElementById('modal-staff-name').textContent = `${currCfg.date} ｜ ${person.name}`;
+                document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
                 document.getElementById('modal-shift-result').textContent = wonShift;
+                document.getElementById('modal-regular-extra').classList.add('hidden');
                 document.getElementById('result-modal').classList.remove('hidden');
 
                 if (typeof confetti === 'function') {
@@ -1517,7 +1897,9 @@
 
             setSyncStatus('ok', '已同步到雲端');
             document.getElementById('modal-staff-name').textContent = `${dateStr} ｜ ${result.name}`;
+            document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
             document.getElementById('modal-shift-result').textContent = result.shift;
+            document.getElementById('modal-regular-extra').classList.add('hidden');
             document.getElementById('result-modal').classList.remove('hidden');
             if (typeof confetti === 'function') {
                 confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
@@ -1601,7 +1983,7 @@
             document.body.removeChild(textarea);
         }
 
-        // 匯出當日 Excel 檔案 (.xlsx) - 採用單列「日期 活動名稱」標題格式
+        // 匯出當日 Excel 檔案 (.xlsx)
         function exportCurrentDateToExcel() {
             const currCfg = getActiveStaffConfig();
             if (!currCfg || currCfg.session.participants.length === 0) {
@@ -1639,7 +2021,7 @@
             showToast(`已成功匯出「抽班結果_${currCfg.date}${fileSuffix}.xlsx」`, 'success');
         }
 
-        // 匯出所有日期整合總表 Excel (.xlsx) - 完全呈現圖片 12_2.JPG 的單列標題格式
+        // 匯出所有日期整合總表 Excel (.xlsx)
         function exportAllDatesToExcel() {
             const activeConfigs = dateConfigs.filter(c => c.session.active);
             if (activeConfigs.length === 0) {
@@ -1653,7 +2035,6 @@
 
             const workbook = XLSX.utils.book_new();
 
-            // 彙整所有日期的參與同仁名單 (保持名單順序)
             const allStaffNames = [];
             activeConfigs.forEach(cfg => {
                 cfg.session.participants.forEach(p => {
@@ -1663,7 +2044,6 @@
                 });
             });
 
-            // 工作表 1：完全比照圖片 12_2.JPG 格式 (序號 | 同仁姓名 | 2026-11-21 忘年會 | 2026-11-28 單位聚餐 ...)
             const singleHeader = ['序號', '同仁姓名', ...activeConfigs.map(cfg => {
                 const ev = (cfg.event && cfg.event.trim()) ? ` ${cfg.event.trim()}` : '';
                 return `${cfg.date}${ev}`;
@@ -1687,7 +2067,6 @@
             summarySheet['!cols'] = [{ wch: 8 }, { wch: 15 }, ...activeConfigs.map(() => ({ wch: 22 }))];
             XLSX.utils.book_append_sheet(workbook, summarySheet, '多日班表總覽');
 
-            // 工作表 2：各日抽籤明細紀錄
             let detailData = [];
             activeConfigs.forEach(cfg => {
                 const ev = (cfg.event && cfg.event.trim()) ? ` ${cfg.event.trim()}` : '';
@@ -1713,15 +2092,536 @@
             showToast(`已成功匯出「${fileName}」`, 'success');
         }
 
-        // ==================== 新增班別 / 同仁 Modal ====================
+        // ==================== 2. 正常班順序及輪值服務台月份 (維護與抽籤邏輯) ====================
+        function updateRegularTitle(val) {
+            if (!regularShiftConfig) return;
+            regularShiftConfig.title = val;
+            saveState();
+        }
+
+        function toggleRegularServiceDesk(orderNum) {
+            const slot = regularShiftConfig.slots.find(s => s.order === orderNum);
+            if (!slot) return;
+            slot.serviceDesk = !slot.serviceDesk;
+            saveState();
+            renderRegularAdminView();
+        }
+
+        function updateRegularNormalMonth(orderNum, val) {
+            const slot = regularShiftConfig.slots.find(s => String(s.order) === String(orderNum));
+            if (!slot) return;
+            slot.normalMonth = val;
+            saveState();
+        }
+
+        function updateRegularSlotOrder(oldOrder, newOrderRaw) {
+            const trimmed = String(newOrderRaw).trim();
+            const slot = regularShiftConfig.slots.find(s => String(s.order) === String(oldOrder));
+            if (!slot) return;
+
+            if (!trimmed) {
+                showToast('籤號序號不能為空！', 'error');
+                renderRegularAdminView();
+                return;
+            }
+            const parsedOrder = /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed;
+            if (String(parsedOrder) === String(oldOrder)) return;
+
+            if (regularShiftConfig.slots.some(s => s !== slot && String(s.order) === String(parsedOrder))) {
+                showToast(`籤號「${parsedOrder}」已存在，請輸入不重複的序號！`, 'error');
+                renderRegularAdminView();
+                return;
+            }
+
+            slot.order = parsedOrder;
+            // 同步更新進行中籤筒與已抽籤紀錄的序號
+            if (regularShiftConfig.session) {
+                if (Array.isArray(regularShiftConfig.session.ticketPool)) {
+                    regularShiftConfig.session.ticketPool = regularShiftConfig.session.ticketPool.map(t =>
+                        String(t) === String(oldOrder) ? parsedOrder : t
+                    );
+                }
+                if (Array.isArray(regularShiftConfig.session.participants)) {
+                    regularShiftConfig.session.participants.forEach(p => {
+                        if (p.drawnOrder !== null && String(p.drawnOrder) === String(oldOrder)) {
+                            p.drawnOrder = parsedOrder;
+                        }
+                    });
+                }
+            }
+            saveState();
+            renderRegularAdminView();
+            showToast(`已將籤號更新為「${parsedOrder}」`, 'success');
+        }
+
+        function addRegularSlot(customOrder = null) {
+            let nextOrder;
+            if (customOrder !== null && String(customOrder).trim() !== '') {
+                const trimmed = String(customOrder).trim();
+                nextOrder = /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed;
+                if (regularShiftConfig.slots.some(s => String(s.order) === String(nextOrder))) {
+                    showToast(`籤號「${nextOrder}」已經存在！`, 'error');
+                    return false;
+                }
+            } else {
+                const numericOrders = regularShiftConfig.slots
+                    .map(s => Number(s.order))
+                    .filter(n => !isNaN(n));
+                nextOrder = numericOrders.length > 0 ? Math.max(...numericOrders) + 1 : 1;
+            }
+
+            regularShiftConfig.slots.push({
+                order: nextOrder,
+                serviceDesk: typeof nextOrder === 'number' ? DEFAULT_SERVICE_DESK_ORDERS.includes(nextOrder) : false,
+                normalMonth: ''
+            });
+
+            // 若目前已有建立中的籤筒，一併將新籤號加入並洗牌
+            if (regularShiftConfig.session && regularShiftConfig.session.active && Array.isArray(regularShiftConfig.session.ticketPool)) {
+                regularShiftConfig.session.ticketPool.push(nextOrder);
+                for (let i = regularShiftConfig.session.ticketPool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [regularShiftConfig.session.ticketPool[i], regularShiftConfig.session.ticketPool[j]] = [regularShiftConfig.session.ticketPool[j], regularShiftConfig.session.ticketPool[i]];
+                }
+            }
+
+            saveState();
+            renderRegularAdminView();
+            showToast(`已新增籤號「${nextOrder}」`, 'success');
+            return true;
+        }
+
+        function deleteRegularSlot(orderNum) {
+            if (regularShiftConfig.slots.length <= 1) {
+                showToast('至少需保留 1 個籤號序號！', 'error');
+                return;
+            }
+            const idx = regularShiftConfig.slots.findIndex(s => String(s.order) === String(orderNum));
+            if (idx === -1) return;
+
+            const removed = regularShiftConfig.slots.splice(idx, 1)[0];
+
+            // 同步從進行中籤筒移除該籤；若已有同仁抽中此籤則清除該筆抽籤狀態讓其重抽
+            if (regularShiftConfig.session) {
+                if (Array.isArray(regularShiftConfig.session.ticketPool)) {
+                    regularShiftConfig.session.ticketPool = regularShiftConfig.session.ticketPool.filter(
+                        t => String(t) !== String(removed.order)
+                    );
+                }
+                if (Array.isArray(regularShiftConfig.session.participants)) {
+                    regularShiftConfig.session.participants.forEach(p => {
+                        if (p.drawnOrder !== null && String(p.drawnOrder) === String(removed.order)) {
+                            p.drawnOrder = null;
+                            p.drawnTime = null;
+                        }
+                    });
+                }
+            }
+
+            saveState();
+            renderRegularAdminView();
+            showToast(`已刪除籤號「${removed.order}」`, 'info');
+        }
+
+        function resetRegularDefaultSlots() {
+            const slots = [];
+            for (let i = 1; i <= 16; i++) {
+                slots.push({
+                    order: i,
+                    serviceDesk: DEFAULT_SERVICE_DESK_ORDERS.includes(i),
+                    normalMonth: ''
+                });
+            }
+            regularShiftConfig.slots = slots;
+            saveState();
+            renderRegularAdminView();
+            showToast('已恢復為預設 1～16 號及服務台勾選設定', 'success');
+        }
+
+        function toggleRegularStaff(id) {
+            const staff = regularShiftConfig.staffList.find(u => u.id === id);
+            if (staff) {
+                staff.checked = !staff.checked;
+                saveState();
+                renderRegularAdminView();
+            }
+        }
+
+        function toggleAllRegularStaff(selectAll) {
+            regularShiftConfig.staffList.forEach(u => u.checked = selectAll);
+            saveState();
+            renderRegularAdminView();
+        }
+
+        function selectTop16RegularStaff() {
+            regularShiftConfig.staffList.forEach((u, idx) => u.checked = idx < 16);
+            saveState();
+            renderRegularAdminView();
+            showToast('已自動勾選前 16 位同仁', 'info');
+        }
+
+        function renderRegularAdminView() {
+            if (!regularShiftConfig) regularShiftConfig = createDefaultRegularConfig();
+            document.getElementById('regular-title-input').value = regularShiftConfig.title || '';
+
+            const tbody = document.getElementById('regular-admin-table-body');
+            tbody.innerHTML = regularShiftConfig.slots.map(slot => {
+                const matchedParticipant = (regularShiftConfig.session && regularShiftConfig.session.active)
+                    ? regularShiftConfig.session.participants.find(p => String(p.drawnOrder) === String(slot.order))
+                    : null;
+                const safeOrderArg = encodeURIComponent(String(slot.order));
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition ${slot.serviceDesk ? 'bg-teal-50/30' : ''}">
+                        <td class="py-1.5 px-2 border-r border-slate-200">
+                            <input type="text" value="${slot.order}" onchange="updateRegularSlotOrder(decodeURIComponent('${safeOrderArg}'), this.value)" class="w-16 text-center border border-slate-200 hover:border-teal-300 rounded-lg px-1.5 py-1 text-sm font-extrabold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" title="可直接修改籤號序號">
+                        </td>
+                        <td class="py-2 px-2 border-r border-slate-200">
+                            <label class="inline-flex items-center justify-center cursor-pointer w-full h-full select-none">
+                                <input type="checkbox" ${slot.serviceDesk ? 'checked' : ''} onchange="toggleRegularServiceDesk(decodeURIComponent('${safeOrderArg}'))" class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+                                <span class="ml-1.5 text-xs font-bold ${slot.serviceDesk ? 'text-teal-700' : 'text-slate-300'}">${slot.serviceDesk ? '✓' : '-'}</span>
+                            </label>
+                        </td>
+                        <td class="py-1.5 px-2 border-r border-slate-200">
+                            <input type="text" value="${slot.normalMonth || ''}" oninput="updateRegularNormalMonth(decodeURIComponent('${safeOrderArg}'), this.value)" placeholder="輸入月份 (如: 1月)" class="w-full text-center border border-slate-200 rounded-lg px-2 py-1 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                        </td>
+                        <td class="py-2 px-2 border-r border-slate-200 text-xs font-bold ${matchedParticipant ? 'text-teal-700' : 'text-slate-400'}">
+                            ${matchedParticipant ? matchedParticipant.name : '待抽籤'}
+                        </td>
+                        <td class="py-1.5 px-2">
+                            <button type="button" onclick="deleteRegularSlot(decodeURIComponent('${safeOrderArg}'))" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="刪除此籤號">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const staffContainer = document.getElementById('regular-admin-staff-list');
+            staffContainer.innerHTML = regularShiftConfig.staffList.map(staff => `
+                <div class="flex items-center justify-between gap-1.5 p-2.5 rounded-xl border transition-all ${staff.checked ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                    <label class="flex items-center space-x-2.5 cursor-pointer flex-grow min-w-0 select-none">
+                        <input type="checkbox" ${staff.checked ? 'checked' : ''} onchange="toggleRegularStaff('${staff.id}')" class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 shrink-0">
+                        <span class="font-medium text-slate-800 text-sm truncate">${staff.name}</span>
+                    </label>
+                    <button type="button" onclick="openDeleteStaffModal('${staff.id}', '${encodeURIComponent(staff.name)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="移除同仁（離職）">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            const checkedStaffCount = regularShiftConfig.staffList.filter(u => u.checked).length;
+            const slotCount = regularShiftConfig.slots.length;
+            document.getElementById('reg-stat-staff-count').textContent = checkedStaffCount;
+            document.getElementById('reg-stat-slot-count').textContent = slotCount;
+
+            const badge = document.getElementById('reg-stat-badge');
+            if (checkedStaffCount === 0) {
+                badge.textContent = '請勾選同仁';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600';
+            } else if (checkedStaffCount === slotCount) {
+                badge.textContent = '人數與序號籤完美相符';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+            } else if (slotCount > checkedStaffCount) {
+                badge.textContent = `序號多 ${slotCount - checkedStaffCount} 支 (可盲選)`;
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800';
+            } else {
+                badge.textContent = `序號不足 ${checkedStaffCount - slotCount} 支`;
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+            }
+
+            lucide.createIcons();
+        }
+
+        function startRegularLotterySession() {
+            const activeStaff = regularShiftConfig.staffList.filter(u => u.checked);
+            const slotCount = regularShiftConfig.slots.length;
+
+            if (activeStaff.length === 0) {
+                showToast('請先勾選參與抽正常班順序的同仁！', 'error');
+                return;
+            }
+            if (slotCount < activeStaff.length) {
+                showToast(`序號總數 (${slotCount}) 少於勾選同仁人數 (${activeStaff.length})，請增加序號或調整人數！`, 'error');
+                return;
+            }
+
+            // 建立 1 ~ N 序號籤筒並洗牌
+            let orderTickets = regularShiftConfig.slots.map(s => s.order);
+            for (let i = orderTickets.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [orderTickets[i], orderTickets[j]] = [orderTickets[j], orderTickets[i]];
+            }
+
+            regularShiftConfig.session = {
+                active: true,
+                ticketPool: orderTickets,
+                participants: activeStaff.map(u => ({
+                    id: u.id,
+                    name: u.name,
+                    drawnOrder: null,
+                    drawnTime: null
+                }))
+            };
+
+            regSelectedStaffId = null;
+            saveState({ rebuild: true });
+            showToast(`已建立 ${slotCount} 支正常班順序籤筒！`, 'success');
+            switchMode('staff');
+        }
+
+        function renderRegularStaffStage() {
+            const emptyState = document.getElementById('reg-staff-empty-state');
+            const activeStage = document.getElementById('reg-staff-active-stage');
+
+            if (!regularShiftConfig || !regularShiftConfig.session || !regularShiftConfig.session.active) {
+                emptyState.classList.remove('hidden');
+                activeStage.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            activeStage.classList.remove('hidden');
+
+            const session = regularShiftConfig.session;
+            document.getElementById('reg-display-title').textContent = regularShiftConfig.title || '正常班順序及輪值服務台月份表';
+
+            if (regSelectedStaffId) {
+                const sel = session.participants.find(p => p.id === regSelectedStaffId);
+                if (!sel || sel.drawnOrder !== null) regSelectedStaffId = null;
+            }
+
+            const drawnCount = session.participants.filter(p => p.drawnOrder !== null).length;
+            const totalCount = session.participants.length;
+            const pct = totalCount > 0 ? Math.round((drawnCount / totalCount) * 100) : 0;
+
+            document.getElementById('reg-progress-text').textContent = `${drawnCount} / ${totalCount} 人`;
+            document.getElementById('reg-progress-bar').style.width = `${pct}%`;
+            document.getElementById('reg-remaining-tickets').textContent = `籤筒剩餘 ${session.ticketPool.length} 支序號籤`;
+
+            // 渲染人員選擇按鈕
+            const selectorGrid = document.getElementById('reg-staff-selector-grid');
+            selectorGrid.innerHTML = session.participants.map(p => {
+                const isDrawn = p.drawnOrder !== null;
+                const isSelected = p.id === regSelectedStaffId;
+
+                if (isDrawn) {
+                    const slotInfo = regularShiftConfig.slots.find(s => s.order === p.drawnOrder);
+                    const sdText = slotInfo && slotInfo.serviceDesk ? '・服務台✓' : '';
+                    return `
+                        <button disabled class="p-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 flex flex-col items-center justify-center cursor-not-allowed">
+                            <span class="text-sm font-bold line-through">${p.name}</span>
+                            <span class="text-xs font-extrabold text-teal-700 mt-0.5 bg-teal-50 px-2 py-0.5 rounded">第 ${p.drawnOrder} 號${sdText}</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <button onclick="selectRegularStaffForDraw('${p.id}')" class="p-3 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${isSelected ? 'border-teal-600 bg-teal-50 text-teal-700 shadow-md scale-105' : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-slate-50'}">
+                        <span class="text-sm font-bold">${p.name}</span>
+                        <span class="text-[11px] mt-0.5 ${isSelected ? 'text-teal-600 font-semibold' : 'text-slate-400'}">${isSelected ? '已選擇' : '點擊選擇'}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 更新操作台按鈕
+            const nameDisplay = document.getElementById('reg-selected-user-name');
+            const btnDraw = document.getElementById('reg-btn-draw');
+            const mysteryText = document.getElementById('reg-mystery-text');
+
+            if (!regSelectedStaffId) {
+                nameDisplay.textContent = '尚未選擇';
+                nameDisplay.className = 'text-base font-bold text-slate-400';
+                btnDraw.disabled = true;
+                btnDraw.className = 'mt-4 w-full sm:w-72 py-4 px-6 rounded-2xl font-bold text-lg shadow-sm transition-all flex items-center justify-center gap-2 mx-auto bg-slate-300 text-slate-500 cursor-not-allowed';
+                btnDraw.innerHTML = `<i data-lucide="mouse-pointer-click" class="w-5 h-5"></i><span>請先點選上方姓名</span>`;
+                mysteryText.textContent = '等待選擇人員';
+            } else {
+                const person = session.participants.find(p => p.id === regSelectedStaffId);
+                nameDisplay.textContent = person.name;
+                nameDisplay.className = 'text-lg font-extrabold text-teal-600';
+                btnDraw.disabled = false;
+                btnDraw.className = 'mt-4 w-full sm:w-72 py-4 px-6 rounded-2xl font-bold text-lg shadow-lg shadow-teal-200 transition-all flex items-center justify-center gap-2 mx-auto bg-gradient-to-r from-teal-600 to-emerald-600 text-white hover:from-teal-700 hover:to-emerald-700 active:scale-95 cursor-pointer';
+                btnDraw.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5"></i><span>立即盲選抽順序</span>`;
+                mysteryText.textContent = `${person.name} 的專屬序號籤`;
+            }
+
+            // 渲染右側完整 4 欄即時表格 (序號 | 服務台 | 正常月份 | 姓名(抽籤))，精簡列高讓 1~16 號完整呈現
+            const tbody = document.getElementById('reg-results-table-body');
+            tbody.innerHTML = regularShiftConfig.slots.map(slot => {
+                const winner = session.participants.find(p => String(p.drawnOrder) === String(slot.order));
+                return `
+                    <tr class="${winner ? 'bg-teal-50/70' : 'bg-white'} hover:bg-slate-50 transition">
+                        <td class="py-1.5 px-3 font-extrabold text-indigo-700 border-r border-slate-200">${slot.order}</td>
+                        <td class="py-1.5 px-3 font-extrabold text-teal-700 border-r border-slate-200">${slot.serviceDesk ? '✓' : ''}</td>
+                        <td class="py-1.5 px-3 font-semibold text-slate-700 border-r border-slate-200">${slot.normalMonth || '-'}</td>
+                        <td class="py-1.5 px-3">
+                            ${winner
+                                ? `<span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-md bg-white border border-teal-300 text-teal-800 font-extrabold shadow-xs">${winner.name}</span>`
+                                : `<span class="text-xs text-slate-400">尚未抽出</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function selectRegularStaffForDraw(id) {
+            if (isDrawing) return;
+            const person = regularShiftConfig.session.participants.find(p => p.id === id);
+            if (!person || person.drawnOrder !== null) return;
+            regSelectedStaffId = id;
+            renderRegularStaffStage();
+        }
+
+        function executeRegularBlindDraw() {
+            if (isDrawing || !regSelectedStaffId || !regularShiftConfig || !regularShiftConfig.session.active) return;
+            const session = regularShiftConfig.session;
+            if (session.ticketPool.length === 0) return;
+
+            const person = session.participants.find(p => p.id === regSelectedStaffId);
+            if (!person || person.drawnOrder !== null) return;
+
+            isDrawing = true;
+            const btnDraw = document.getElementById('reg-btn-draw');
+            const mysteryBox = document.getElementById('reg-mystery-box');
+            const mysteryText = document.getElementById('reg-mystery-text');
+
+            btnDraw.disabled = true;
+            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>正在開啟序號籤...</span>`;
+            mysteryBox.classList.add('animate-shake');
+            lucide.createIcons();
+
+            const maxOrder = regularShiftConfig.slots.length;
+            const shuffleInterval = setInterval(() => {
+                const randNum = Math.floor(Math.random() * maxOrder) + 1;
+                mysteryText.textContent = `第 ${randNum} 號`;
+            }, 80);
+
+            setTimeout(() => {
+                clearInterval(shuffleInterval);
+                mysteryBox.classList.remove('animate-shake');
+
+                const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
+                const wonOrder = session.ticketPool.splice(randomIndex, 1)[0];
+
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                person.drawnOrder = wonOrder;
+                person.drawnTime = timeStr;
+                saveState();
+
+                const slotInfo = regularShiftConfig.slots.find(s => s.order === wonOrder);
+                const hasServiceDesk = slotInfo && slotInfo.serviceDesk;
+                const monthText = slotInfo && slotInfo.normalMonth ? slotInfo.normalMonth : '未填寫';
+
+                document.getElementById('modal-staff-name').textContent = `${regularShiftConfig.title || '正常班順序'} ｜ ${person.name}`;
+                document.getElementById('modal-result-subtitle').textContent = '您抽中的正常班序號為';
+                document.getElementById('modal-shift-result').textContent = `第 ${wonOrder} 號`;
+
+                const extraEl = document.getElementById('modal-regular-extra');
+                extraEl.classList.remove('hidden');
+                extraEl.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-lg ${hasServiceDesk ? 'bg-teal-100 text-teal-800' : 'bg-slate-200/80 text-slate-600'}">
+                        服務台：${hasServiceDesk ? '✓ 需輪值' : '無'}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
+                        正常月份：${monthText}
+                    </span>
+                `;
+                document.getElementById('result-modal').classList.remove('hidden');
+
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+                }
+
+                isDrawing = false;
+                regSelectedStaffId = null;
+                renderRegularStaffStage();
+            }, 1200);
+        }
+
+        function copyRegularResults() {
+            if (!regularShiftConfig || !regularShiftConfig.session.active) return;
+            const title = regularShiftConfig.title || '正常班順序及輪值服務台月份表';
+            let text = `📋 【${title}】\n`;
+            text += `序號 | 服務台 | 正常月份 | 姓名(抽籤)\n`;
+            text += `------------------------------------\n`;
+            regularShiftConfig.slots.forEach(slot => {
+                const winner = regularShiftConfig.session.participants.find(p => p.drawnOrder === slot.order);
+                const sd = slot.serviceDesk ? '✓' : '　';
+                const month = slot.normalMonth || '-';
+                const name = winner ? winner.name : '(尚未抽出)';
+                text += `${String(slot.order).padStart(2, '0')}號 | 　${sd}　 | ${month} | ${name}\n`;
+            });
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製正常班順序與服務台月份結果至剪貼簿！', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function exportRegularToExcel() {
+            if (!regularShiftConfig || !regularShiftConfig.session.active) {
+                showToast('目前尚無正常班抽籤資料可匯出！', 'error');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                showToast('Excel 匯出元件載入中，請稍後再試', 'error');
+                return;
+            }
+
+            // 完全比照上傳圖片 4 欄格式：序號 | 服務台 | 正常月份 | 姓名(抽籤)
+            const sheetRows = [
+                ['序號', '服務台', '正常月份', '姓名(抽籤)']
+            ];
+            regularShiftConfig.slots.forEach(slot => {
+                const winner = regularShiftConfig.session.participants.find(p => String(p.drawnOrder) === String(slot.order));
+                sheetRows.push([
+                    slot.order,
+                    slot.serviceDesk ? '✓' : '',
+                    slot.normalMonth || '',
+                    winner ? winner.name : '尚未抽籤'
+                ]);
+            });
+
+            const worksheet = XLSX.utils.aoa_to_sheet(sheetRows);
+            worksheet['!cols'] = [{ wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, '正常班順序與服務台');
+            const titleStr = (regularShiftConfig.title || '正常班順序表').replace(/[\\/:*?"<>|]/g, '_');
+            XLSX.writeFile(workbook, `${titleStr}.xlsx`);
+
+            showToast(`已成功匯出「${titleStr}.xlsx」`, 'success');
+        }
+
+        // ==================== 新增班別 / 同仁 / 籤號 Modal ====================
         function openAddModal(type) {
             addModalType = type;
             const modal = document.getElementById('add-modal');
             const title = document.getElementById('add-modal-title');
             const input = document.getElementById('add-modal-input');
 
-            title.textContent = type === 'shift' ? '新增班別代號（同步加入所有日期）' : '新增同仁姓名（同步加入所有日期）';
-            input.placeholder = type === 'shift' ? '例如：D8、E7...' : '請輸入同仁姓名...';
+            if (type === 'shift') {
+                title.textContent = '新增班別代號（同步加入所有日期）';
+                input.placeholder = '例如：D8、E7...';
+            } else if (type === 'regularSlot') {
+                title.textContent = '指定新增籤號序號';
+                input.placeholder = '例如：17、18 或 備1...';
+            } else {
+                title.textContent = '新增同仁姓名（同步加入所有名單）';
+                input.placeholder = '請輸入同仁姓名...';
+            }
             input.value = '';
             modal.classList.remove('hidden');
             input.focus();
@@ -1735,6 +2635,13 @@
             const val = document.getElementById('add-modal-input').value.trim();
             if (!val) {
                 showToast('內容不能為空！', 'error');
+                return;
+            }
+
+            if (addModalType === 'regularSlot') {
+                if (addRegularSlot(val)) {
+                    closeAddModal();
+                }
                 return;
             }
 
@@ -1753,7 +2660,7 @@
             } else {
                 const newId = 'u' + Date.now();
                 dateConfigs.forEach(cfg => {
-                    const isCurrent = cfg.date === activeAdminDate;
+                    const isCurrent = (currentLotteryType === 'daily' && cfg.date === activeAdminDate);
                     cfg.staffList.push({
                         id: newId,
                         name: val,
@@ -1763,11 +2670,22 @@
                         cfg.saved = false;
                     }
                 });
+                if (regularShiftConfig) {
+                    regularShiftConfig.staffList.push({
+                        id: newId,
+                        name: val,
+                        checked: (currentLotteryType === 'regular')
+                    });
+                }
                 showToast(`已新增同仁「${val}」`, 'success');
             }
 
             saveState();
-            renderAdminView();
+            if (currentLotteryType === 'regular') {
+                renderRegularAdminView();
+            } else {
+                renderAdminView();
+            }
             closeAddModal();
         }
 
@@ -1832,7 +2750,10 @@
                     if (d.ok && d.state && d.state.updatedAt && Array.isArray(d.state.dateConfigs)) {
                         // 雲端已經有資料 → 以雲端為準
                         dateConfigs = d.state.dateConfigs;
-                        lastCloudJson = JSON.stringify(dateConfigs);
+                        if (d.state.regularShiftConfig && Array.isArray(d.state.regularShiftConfig.slots)) {
+                            regularShiftConfig = d.state.regularShiftConfig;
+                        }
+                        lastCloudJson = JSON.stringify({ dateConfigs, regularShiftConfig });
                         if (!dateConfigs.some(c => c.date === activeAdminDate)) {
                             activeAdminDate = dateConfigs.length > 0 ? dateConfigs[0].date : '';
                         }
@@ -1848,12 +2769,13 @@
                 setInterval(() => refreshFromCloud(false), 4000);
             }
 
-            // 網址後面加 ?mode=staff 可直接打開「同仁抽班」畫面
-            if (new URLSearchParams(location.search).get('mode') === 'staff') {
-                switchMode('staff');
-            } else {
-                renderAdminView();
+            // 網址後面加 ?mode=staff 可直接打開「同仁抽班」畫面；?type=regular 可直接打開正常班模組
+            const urlParams = new URLSearchParams(location.search);
+            if (urlParams.get('type') === 'regular') {
+                currentLotteryType = 'regular';
             }
+            currentUiMode = urlParams.get('mode') === 'staff' ? 'staff' : 'admin';
+            switchLotteryType(currentLotteryType);
         };
     </script>
 </body>
