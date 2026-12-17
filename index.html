@@ -31,8 +31,11 @@
             animation: shake 0.3s ease-in-out infinite;
         }
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.8); }
+            0% { opacity: 0; transform: scale(0.92); }
             100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.12s ease-out forwards;
         }
         .animate-pop-in {
             animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
@@ -379,6 +382,9 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button onclick="resetRegularDefaultSlots()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition" title="恢復為預設 1~16 號與服務台勾選">恢復預設16號</button>
+                            <button onclick="clearTabDrawResults('regular')" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 font-semibold hover:bg-rose-100 transition flex items-center gap-1" title="只清空已抽出的結果，保留序號與月份設定">
+                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> 清空本頁籤抽籤紀錄
+                            </button>
                             <button onclick="openAddModal('regularSlot')" class="text-xs px-2.5 py-1.5 rounded-lg border border-teal-200 bg-white text-teal-700 font-semibold hover:bg-teal-50 transition flex items-center gap-1" title="輸入指定籤號新增">
                                 <i data-lucide="hash" class="w-3.5 h-3.5"></i> 指定新增
                             </button>
@@ -493,6 +499,9 @@
                                 <span>新增項目</span>
                             </button>
                             <button onclick="resetNumberDefaultSlots()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition" title="恢復為預設 1~16 號">恢復預設16號</button>
+                            <button onclick="clearTabDrawResults('number')" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 font-semibold hover:bg-rose-100 transition flex items-center gap-1" title="只清空已抽出的結果，保留籤號與項目設定">
+                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> 清空本頁籤抽籤紀錄
+                            </button>
                             <button onclick="openAddModal('numberSlot')" class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-amber-700 font-semibold hover:bg-amber-50 transition flex items-center gap-1" title="輸入指定籤號新增">
                                 <i data-lucide="hash" class="w-3.5 h-3.5"></i> 指定新增
                             </button>
@@ -608,6 +617,9 @@
                             <button onclick="clearCustomTable('cleaning')" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 font-semibold hover:bg-rose-100 transition flex items-center gap-1" title="一鍵清空目前清單">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 一鍵清空
                             </button>
+                            <button onclick="clearTabDrawResults('cleaning')" class="text-xs px-2.5 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100 transition flex items-center gap-1" title="只清空已抽出的結果，保留 Word 匯入與區域設定">
+                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> 清空本頁籤抽籤紀錄
+                            </button>
                             <button onclick="resetCustomTableDefault('cleaning')" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition" title="恢復為預設 116 年度 16 項區域">恢復預設16區</button>
                             <button onclick="addCustomTableSlot('cleaning')" class="text-xs px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 transition flex items-center gap-1 shadow-sm">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增區域
@@ -720,6 +732,9 @@
                             </button>
                             <button onclick="clearCustomTable('form')" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 font-semibold hover:bg-rose-100 transition flex items-center gap-1" title="一鍵清空目前清單">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 一鍵清空
+                            </button>
+                            <button onclick="clearTabDrawResults('form')" class="text-xs px-2.5 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100 transition flex items-center gap-1" title="只清空已抽出的結果，保留 Word 匯入與表單設定">
+                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> 清空本頁籤抽籤紀錄
                             </button>
                             <button onclick="resetCustomTableDefault('form')" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition" title="恢復為預設 116 年度 16 項表單">恢復預設16項</button>
                             <button onclick="addCustomTableSlot('form')" class="text-xs px-3 py-1.5 rounded-lg bg-purple-600 text-white font-semibold hover:bg-purple-700 transition flex items-center gap-1 shadow-sm">
@@ -1866,6 +1881,7 @@
             if (!API_URL) return Promise.resolve();
             lastLocalEditAt = Date.now();
             if (pushTimer) clearTimeout(pushTimer);
+            const delayMs = rebuild ? 0 : 350;
             return new Promise((resolve) => {
                 pushTimer = setTimeout(() => {
                     pendingPushCount++;
@@ -1898,6 +1914,7 @@
                                     saveLocalOnly();
                                 }
                                 lastCloudJson = JSON.stringify({ dateConfigs, regularShiftConfig, numberLotteryConfig, cleaningLotteryConfig, formLotteryConfig });
+                                lastLocalEditAt = Date.now();
                                 setSyncStatus('ok', '已連線雲端');
                             } else {
                                 setSyncStatus('error', '雲端儲存異常', (res && res.msg) || '儲存失敗');
@@ -1909,7 +1926,7 @@
                             resolve();
                         }
                     });
-                }, rebuild ? 10 : 350);
+                }, delayMs);
             });
         }
 
@@ -1918,7 +1935,7 @@
         }
 
         async function refreshFromCloud(forceRender = false) {
-            if (!API_URL || isDrawing || pendingPushCount > 0 || (Date.now() - lastLocalEditAt < 2500)) return;
+            if (!API_URL || isDrawing || pendingPushCount > 0 || (Date.now() - lastLocalEditAt < 5000)) return;
             try {
                 const d = await apiGet();
                 if (d && d.ok && d.state) {
@@ -3174,68 +3191,55 @@
 
             isDrawing = true;
             const btnDraw = document.getElementById('btn-draw');
-            const mysteryBox = document.getElementById('mystery-box');
             const mysteryText = document.getElementById('mystery-text');
 
             btnDraw.disabled = true;
-            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>正在開啟盲選籤...</span>`;
-            mysteryBox.classList.add('animate-shake');
+            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>開獎中...</span>`;
+            mysteryText.textContent = '開獎中...';
             lucide.createIcons();
 
-            const sampleCodes = currCfg.shifts.map(s => s.code);
-            const shuffleInterval = setInterval(() => {
-                const randomCode = sampleCodes[Math.floor(Math.random() * sampleCodes.length)];
-                mysteryText.textContent = randomCode;
-            }, 60);
-
             if (API_URL) {
-                drawViaCloud(currCfg.date, person.id, person.name, shuffleInterval);
+                drawViaCloud(currCfg.date, person.id, person.name, null);
                 return;
             }
 
-            setTimeout(() => {
-                clearInterval(shuffleInterval);
-                mysteryBox.classList.remove('animate-shake');
+            const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
+            const wonShift = session.ticketPool.splice(randomIndex, 1)[0];
 
-                const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
-                const wonShift = session.ticketPool.splice(randomIndex, 1)[0];
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            person.drawnShift = wonShift;
+            person.drawnTime = timeStr;
+            saveState();
 
-                const now = new Date();
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                person.drawnShift = wonShift;
-                person.drawnTime = timeStr;
-                saveState();
+            document.getElementById('modal-staff-name').textContent = `${currCfg.date} ｜ ${person.name}`;
+            document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
+            document.getElementById('modal-shift-result').textContent = wonShift;
+            document.getElementById('modal-regular-extra').classList.add('hidden');
+            document.getElementById('result-modal').classList.remove('hidden');
 
-                document.getElementById('modal-staff-name').textContent = `${currCfg.date} ｜ ${person.name}`;
-                document.getElementById('modal-result-subtitle').textContent = '您抽中的班表代號為';
-                document.getElementById('modal-shift-result').textContent = wonShift;
-                document.getElementById('modal-regular-extra').classList.add('hidden');
-                document.getElementById('result-modal').classList.remove('hidden');
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 50,
+                    spread: 55,
+                    origin: { y: 0.6 }
+                });
+            }
 
-                if (typeof confetti === 'function') {
-                    confetti({
-                        particleCount: 70,
-                        spread: 60,
-                        origin: { y: 0.6 }
-                    });
-                }
-
-                isDrawing = false;
-                selectedStaffId = null;
-                renderStaffStage();
-            }, 150);
+            isDrawing = false;
+            selectedStaffId = null;
+            renderStaffStage();
         }
 
         async function drawViaCloud(dateStr, staffId, staffName, shuffleInterval) {
             let result;
             try {
-                await flushPush();
                 result = await apiPost({ action: 'draw', date: dateStr, staffId: staffId, staffName: staffName });
             } catch (e) {
                 result = { ok: false, msg: '連線失敗，請再按一次「立即盲選抽班」' };
             }
 
-            clearInterval(shuffleInterval);
+            if (shuffleInterval) clearInterval(shuffleInterval);
             document.getElementById('mystery-box').classList.remove('animate-shake');
 
             if (result.state && Array.isArray(result.state.dateConfigs)) {
@@ -3465,12 +3469,46 @@
             saveState();
         }
 
-        function toggleRegularServiceDesk(orderNum) {
-            const slot = regularShiftConfig.slots.find(s => String(s.order) === String(orderNum));
-            if (!slot) return;
-            slot.serviceDesk = !slot.serviceDesk;
-            saveState();
-            renderRegularAdminView();
+        // 只清空指定頁籤 (2~5) 的已抽籤結果，保留原本設定好的項目、月份或 Word 匯入內容
+        function clearTabDrawResults(type) {
+            const labelMap = {
+                regular: '2. 正常班順序及服務台',
+                number: '3. 籤號抽籤',
+                cleaning: '4. 整潔區域抽籤',
+                form: '5. 表單認養抽籤'
+            };
+            const label = labelMap[type] || '';
+
+            if (type === 'regular' && regularShiftConfig) {
+                regularShiftConfig.session = { active: false, ticketPool: [], participants: [] };
+                regSelectedStaffId = null;
+                tabOpenSelections.regular = false;
+                saveState({ rebuild: true, targetModule: 'regular' });
+                renderRegularAdminView();
+            } else if (type === 'number' && numberLotteryConfig) {
+                numberLotteryConfig.session = { active: false, ticketPool: [], participants: [] };
+                numSelectedStaffId = null;
+                tabOpenSelections.number = false;
+                saveState({ rebuild: true, targetModule: 'number' });
+                renderNumberAdminView();
+            } else if (type === 'cleaning' && cleaningLotteryConfig) {
+                cleaningLotteryConfig.session = { active: false, ticketPool: [], participants: [] };
+                cleanSelectedStaffId = null;
+                tabOpenSelections.cleaning = false;
+                saveState({ rebuild: true, targetModule: 'cleaning' });
+                renderCustomTableAdminView('cleaning');
+            } else if (type === 'form' && formLotteryConfig) {
+                formLotteryConfig.session = { active: false, ticketPool: [], participants: [] };
+                formSelectedStaffId = null;
+                tabOpenSelections.form = false;
+                saveState({ rebuild: true, targetModule: 'form' });
+                renderCustomTableAdminView('form');
+            } else {
+                return;
+            }
+
+            updateLotteryTabBadges();
+            showToast(`已清空「${label}」的抽籤紀錄，原本的項目與設定均已保留！`, 'success');
         }
 
         function updateRegularNormalMonth(orderNum, val) {
@@ -3843,78 +3881,65 @@
 
             isDrawing = true;
             const btnDraw = document.getElementById('reg-btn-draw');
-            const mysteryBox = document.getElementById('reg-mystery-box');
             const mysteryText = document.getElementById('reg-mystery-text');
 
             btnDraw.disabled = true;
-            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>正在開啟序號籤...</span>`;
-            mysteryBox.classList.add('animate-shake');
+            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>開獎中...</span>`;
+            mysteryText.textContent = '開獎中...';
             lucide.createIcons();
 
-            const sampleOrders = regularShiftConfig.slots.map(s => s.order);
-            const shuffleInterval = setInterval(() => {
-                const randOrder = sampleOrders[Math.floor(Math.random() * sampleOrders.length)];
-                mysteryText.textContent = `第 ${randOrder} 號`;
-            }, 60);
-
             if (API_URL) {
-                drawRegularViaCloud(person.id, person.name, shuffleInterval);
+                drawRegularViaCloud(person.id, person.name, null);
                 return;
             }
 
-            setTimeout(() => {
-                clearInterval(shuffleInterval);
-                mysteryBox.classList.remove('animate-shake');
+            const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
+            const wonOrder = session.ticketPool.splice(randomIndex, 1)[0];
 
-                const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
-                const wonOrder = session.ticketPool.splice(randomIndex, 1)[0];
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            person.drawnOrder = wonOrder;
+            person.drawnTime = timeStr;
+            saveState();
 
-                const now = new Date();
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                person.drawnOrder = wonOrder;
-                person.drawnTime = timeStr;
-                saveState();
+            const slotInfo = regularShiftConfig.slots.find(s => String(s.order) === String(wonOrder));
+            const hasServiceDesk = slotInfo && slotInfo.serviceDesk;
+            const monthText = slotInfo && slotInfo.normalMonth ? slotInfo.normalMonth : '未填寫';
 
-                const slotInfo = regularShiftConfig.slots.find(s => String(s.order) === String(wonOrder));
-                const hasServiceDesk = slotInfo && slotInfo.serviceDesk;
-                const monthText = slotInfo && slotInfo.normalMonth ? slotInfo.normalMonth : '未填寫';
+            document.getElementById('modal-staff-name').textContent = `${regularShiftConfig.title || '正常班順序'} ｜ ${person.name}`;
+            document.getElementById('modal-result-subtitle').textContent = '您抽中的正常班序號為';
+            document.getElementById('modal-shift-result').textContent = `第 ${wonOrder} 號`;
 
-                document.getElementById('modal-staff-name').textContent = `${regularShiftConfig.title || '正常班順序'} ｜ ${person.name}`;
-                document.getElementById('modal-result-subtitle').textContent = '您抽中的正常班序號為';
-                document.getElementById('modal-shift-result').textContent = `第 ${wonOrder} 號`;
+            const extraEl = document.getElementById('modal-regular-extra');
+            extraEl.classList.remove('hidden');
+            extraEl.innerHTML = `
+                <span class="px-2.5 py-1 rounded-lg ${hasServiceDesk ? 'bg-teal-100 text-teal-800' : 'bg-slate-200/80 text-slate-600'}">
+                    服務台：${hasServiceDesk ? '✓ 需輪值' : '無'}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
+                    正常月份：${monthText}
+                </span>
+            `;
+            document.getElementById('result-modal').classList.remove('hidden');
 
-                const extraEl = document.getElementById('modal-regular-extra');
-                extraEl.classList.remove('hidden');
-                extraEl.innerHTML = `
-                    <span class="px-2.5 py-1 rounded-lg ${hasServiceDesk ? 'bg-teal-100 text-teal-800' : 'bg-slate-200/80 text-slate-600'}">
-                        服務台：${hasServiceDesk ? '✓ 需輪值' : '無'}
-                    </span>
-                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
-                        正常月份：${monthText}
-                    </span>
-                `;
-                document.getElementById('result-modal').classList.remove('hidden');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 50, spread: 55, origin: { y: 0.6 } });
+            }
 
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-                }
-
-                isDrawing = false;
-                regSelectedStaffId = null;
-                renderRegularStaffStage();
-            }, 150);
+            isDrawing = false;
+            regSelectedStaffId = null;
+            renderRegularStaffStage();
         }
 
         async function drawRegularViaCloud(staffId, staffName, shuffleInterval) {
             let result;
             try {
-                await flushPush();
                 result = await apiPost({ action: 'drawRegular', staffId: staffId, staffName: staffName });
             } catch (e) {
                 result = { ok: false, msg: '連線失敗，請再按一次「立即盲選抽順序」' };
             }
 
-            clearInterval(shuffleInterval);
+            if (shuffleInterval) clearInterval(shuffleInterval);
             document.getElementById('reg-mystery-box').classList.remove('animate-shake');
 
             if (result.state) {
@@ -4453,56 +4478,43 @@
 
             isDrawing = true;
             const btnDraw = document.getElementById('num-btn-draw');
-            const mysteryBox = document.getElementById('num-mystery-box');
             const mysteryText = document.getElementById('num-mystery-text');
 
             btnDraw.disabled = true;
-            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>正在開啟神秘籤...</span>`;
-            mysteryBox.classList.add('animate-shake');
+            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>開獎中...</span>`;
+            mysteryText.textContent = '開獎中...';
             lucide.createIcons();
 
-            const sampleOrders = numberLotteryConfig.slots.map(s => s.order);
-            const shuffleInterval = setInterval(() => {
-                const randOrder = sampleOrders[Math.floor(Math.random() * sampleOrders.length)];
-                mysteryText.textContent = `第 ${randOrder} 號`;
-            }, 60);
-
             if (API_URL) {
-                drawNumberViaCloud(person.id, person.name, shuffleInterval);
+                drawNumberViaCloud(person.id, person.name, null);
                 return;
             }
 
-            setTimeout(() => {
-                clearInterval(shuffleInterval);
-                mysteryBox.classList.remove('animate-shake');
+            const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
+            const wonOrder = session.ticketPool.splice(randomIndex, 1)[0];
 
-                const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
-                const wonOrder = session.ticketPool.splice(randomIndex, 1)[0];
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            person.drawnOrder = wonOrder;
+            person.drawnTime = timeStr;
+            saveState();
 
-                const now = new Date();
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                person.drawnOrder = wonOrder;
-                person.drawnTime = timeStr;
-                saveState();
+            showNumberResultModal(person.name, wonOrder);
 
-                showNumberResultModal(person.name, wonOrder);
-
-                isDrawing = false;
-                numSelectedStaffId = null;
-                renderNumberStaffStage();
-            }, 150);
+            isDrawing = false;
+            numSelectedStaffId = null;
+            renderNumberStaffStage();
         }
 
         async function drawNumberViaCloud(staffId, staffName, shuffleInterval) {
             let result;
             try {
-                await flushPush();
                 result = await apiPost({ action: 'drawNumber', staffId: staffId, staffName: staffName });
             } catch (e) {
                 result = { ok: false, msg: '連線失敗，請再按一次「立即盲選抽籤號」' };
             }
 
-            clearInterval(shuffleInterval);
+            if (shuffleInterval) clearInterval(shuffleInterval);
             document.getElementById('num-mystery-box').classList.remove('animate-shake');
 
             if (result.state) {
@@ -4749,7 +4761,9 @@
                 participants: []
             };
             meta.setSelectedId(null);
-            saveState({ rebuild: true });
+            tabOpenSelections[type] = false;
+            saveState({ rebuild: true, targetModule: type });
+            updateLotteryTabBadges();
             renderCustomTableAdminView(type);
             showToast(`已一鍵清空${meta.contentLabel}清單，您現在可以直接匯入 Word 檔或手動新增項目！`, 'info');
         }
@@ -4765,7 +4779,9 @@
                 participants: []
             };
             meta.setSelectedId(null);
-            saveState({ rebuild: true });
+            tabOpenSelections[type] = false;
+            saveState({ rebuild: true, targetModule: type });
+            updateLotteryTabBadges();
             renderCustomTableAdminView(type);
             showToast(`已恢復為預設 116 年度 16 ${meta.itemUnit}${meta.contentLabel}`, 'success');
         }
@@ -5259,44 +5275,32 @@
 
             isDrawing = true;
             const btnDraw = document.getElementById(`${pfx}-btn-draw`);
-            const mysteryBox = document.getElementById(`${pfx}-mystery-box`);
             const mysteryText = document.getElementById(`${pfx}-mystery-text`);
 
             btnDraw.disabled = true;
-            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>正在開啟神秘籤...</span>`;
-            mysteryBox.classList.add('animate-shake');
+            btnDraw.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>開獎中...</span>`;
+            mysteryText.textContent = '開獎中...';
             lucide.createIcons();
 
-            const sampleOrders = cfg.slots.length > 0 ? cfg.slots.map(s => s.order) : session.ticketPool;
-            const shuffleInterval = setInterval(() => {
-                const randOrder = sampleOrders[Math.floor(Math.random() * sampleOrders.length)];
-                mysteryText.textContent = `第 ${randOrder} 號`;
-            }, 60);
-
             if (API_URL) {
-                drawCustomTableViaCloud(type, person.id, person.name, shuffleInterval);
+                drawCustomTableViaCloud(type, person.id, person.name, null);
                 return;
             }
 
-            setTimeout(() => {
-                clearInterval(shuffleInterval);
-                mysteryBox.classList.remove('animate-shake');
+            const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
+            const wonOrder = session.ticketPool.splice(randomIndex, 1)[0];
 
-                const randomIndex = Math.floor(Math.random() * session.ticketPool.length);
-                const wonOrder = session.ticketPool.splice(randomIndex, 1)[0];
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            person.drawnOrder = wonOrder;
+            person.drawnTime = timeStr;
+            saveState();
 
-                const now = new Date();
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                person.drawnOrder = wonOrder;
-                person.drawnTime = timeStr;
-                saveState();
+            showCustomTableResultModal(type, person.name, wonOrder);
 
-                showCustomTableResultModal(type, person.name, wonOrder);
-
-                isDrawing = false;
-                meta.setSelectedId(null);
-                renderCustomTableStaffStage(type);
-            }, 150);
+            isDrawing = false;
+            meta.setSelectedId(null);
+            renderCustomTableStaffStage(type);
         }
 
         async function drawCustomTableViaCloud(type, staffId, staffName, shuffleInterval) {
@@ -5304,7 +5308,6 @@
             const actionName = type === 'cleaning' ? 'drawCleaning' : 'drawForm';
             let result;
             try {
-                await flushPush();
                 result = await apiPost({ action: actionName, staffId: staffId, staffName: staffName });
             } catch (e) {
                 result = { ok: false, msg: '連線失敗，請再按一次「立即盲選抽籤」' };
@@ -5352,7 +5355,7 @@
                 saveLocalOnly();
             }
 
-            clearInterval(shuffleInterval);
+            if (shuffleInterval) clearInterval(shuffleInterval);
             document.getElementById(`${meta.prefix}-mystery-box`).classList.remove('animate-shake');
 
             isDrawing = false;
