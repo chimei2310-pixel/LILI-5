@@ -5630,15 +5630,9 @@
                 activeStaffDate = DEFAULT_SUNDAY_DATE;
                 injectedPreset = true;
                 saveLocalOnly();
-            } else if (!dateConfigs.some(c => c.date === DEFAULT_SUNDAY_DATE)) {
-                dateConfigs.unshift(createPresetFeb21Config());
-                dateConfigs.sort((a, b) => a.date.localeCompare(b.date));
-                activeAdminDate = DEFAULT_SUNDAY_DATE;
-                injectedPreset = true;
-                saveLocalOnly();
             }
 
-            const lastDateStr = dateConfigs[dateConfigs.length - 1].date;
+            const lastDateStr = dateConfigs.length > 0 ? dateConfigs[dateConfigs.length - 1].date : DEFAULT_SUNDAY_DATE;
             const nextDateObj = new Date(lastDateStr);
             nextDateObj.setDate(nextDateObj.getDate() + 1);
             document.getElementById('new-date-input').value = formatDateStr(nextDateObj);
@@ -5660,18 +5654,7 @@
                 try {
                     const d = await apiGet();
                     if (d && d.ok && d.state && Array.isArray(d.state.dateConfigs)) {
-                        const cloudHasDates = d.state.dateConfigs.length > 0;
-                        const localHasDates = Array.isArray(dateConfigs) && dateConfigs.length > 0;
-                        if (cloudHasDates || !localHasDates) {
-                            dateConfigs = d.state.dateConfigs;
-                        }
-                        let needPushFeb21 = false;
-                        if (!dateConfigs.some(c => c.date === DEFAULT_SUNDAY_DATE)) {
-                            dateConfigs.unshift(createPresetFeb21Config());
-                            dateConfigs.sort((a, b) => a.date.localeCompare(b.date));
-                            activeAdminDate = DEFAULT_SUNDAY_DATE;
-                            needPushFeb21 = true;
-                        }
+                        dateConfigs = d.state.dateConfigs;
                         if (d.state.regularShiftConfig && Array.isArray(d.state.regularShiftConfig.slots)) {
                             regularShiftConfig = normalizeCustomSession(d.state.regularShiftConfig);
                         }
@@ -5704,9 +5687,6 @@
                             activeAdminDate = dateConfigs.length > 0 ? dateConfigs[0].date : '';
                         }
                         saveLocalOnly();
-                        if ((!cloudHasDates && localHasDates) || needPushFeb21 || injectedPreset) {
-                            await queuePush(true, 'daily');
-                        }
                         setSyncStatus('ok', '已連線雲端');
                     } else {
                         await queuePush(true);
